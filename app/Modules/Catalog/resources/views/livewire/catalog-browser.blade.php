@@ -57,6 +57,11 @@ new class extends Component
         $event = $this->event();
         return $event ? app(PublicCatalogQuery::class)->categoryNames($event) : collect();
     }
+
+    public function add(int $catalogId): void
+    {
+        $this->dispatch('cart-add', catalogId: $catalogId);
+    }
 };
 ?>
 
@@ -108,8 +113,8 @@ new class extends Component
                             <div>
                                 @if ($sellable)
                                     @auth
-                                        <button type="button" class="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700">
-                                            + Pilih Tiket
+                                        <button type="button" wire:click="add({{ $item->id }})" class="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700">
+                                            + Tambah
                                         </button>
                                     @else
                                         <a href="{{ route('login') }}" class="rounded-lg border border-red-600 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
