@@ -6,8 +6,10 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Models\User;
 use App\Support\Auth\LoginLockout;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -42,6 +44,7 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureAuthentication();
         $this->configureViews();
         $this->configureRateLimiting();
+        $this->configureVerificationEmail();
     }
 
     /**
@@ -120,6 +123,23 @@ class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by(
                 ($credentialId ?: $request->session()->getId()).'|'.$request->ip(),
             );
+        });
+    }
+
+    /**
+     * Kustomisasi isi email verifikasi saat register agar berbahasa Indonesia dari StageTIX.
+     */
+    private function configureVerificationEmail(): void
+    {
+        VerifyEmail::toMailUsing(function (object $notifiable, string $url): MailMessage {
+            return (new MailMessage)
+                ->subject('Verifikasi Alamat Email Anda - StageTIX')
+                ->greeting('Halo, ' . $notifiable->name . '!')
+                ->line('Terima kasih telah mendaftar di StageTIX.')
+                ->line('Apakah benar ini alamat email Anda? Jika benar, silakan tekan tombol di bawah ini untuk memverifikasi dan mengaktifkan akun Anda.')
+                ->action('Ya, Verifikasi Email Saya', $url)
+                ->line('Jika Anda tidak merasa mendaftar di StageTIX, silakan abaikan email ini.')
+                ->salutation("Salam hangat,\nTim StageTIX");
         });
     }
 }
