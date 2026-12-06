@@ -47,10 +47,17 @@ final class AdminTenantController extends Controller
     {
         $this->authorize('viewAny', Tenant::class);
         $event = $this->event($request);
+
+        $isPlatformAdmin = UserPlatformRole::query()
+            ->where('user_id', $request->user()?->id)
+            ->whereIn('role', ['owner', 'admin'])
+            ->exists();
+
         // UC-21 langkah 2: daftar tenant + penanggung jawab, rekening utama, dan komisi yang AKTIF sekarang.
         $tenants = Tenant::query()
-            ->where('event_id', $event->id)
+            ->when(! $isPlatformAdmin, fn ($q) => $q->where('event_id', $event->id))
             ->with([
+                'event:id,name,slug',
                 'tenantRoles' => fn ($query) => $query->where('role', 'owner')->with('user'),
                 'bankAccounts' => fn ($query) => $query->where('is_primary', true),
                 'commissionSchemes' => function (HasMany $query): void {

@@ -95,7 +95,7 @@
                 </label>
 
                 @if (Route::has('password.request'))
-                    <a href="{{ route('password.request')" class="text-xs text-zinc-500 hover:text-zinc-800 hover:underline">
+                    <a href="{{ route('password.request') }}" class="text-xs text-zinc-500 hover:text-zinc-800 hover:underline">
                         Lupa kata sandi?
                     </a>
                 @endif
@@ -122,7 +122,16 @@
                 <p class="text-xs text-center text-zinc-500 mt-4">
                     Belum punya akun?
                     <a href="{{ route('register') }}" class="text-[#0c3248] font-semibold hover:underline">
-                        Daftar
+                        Daftar Pelanggan
+                    </a>
+                </p>
+            @endif
+
+            @if (Route::has('eo.register'))
+                <p class="text-xs text-center text-zinc-500">
+                    Ingin mengadakan konser / jual tiket?
+                    <a href="{{ route('eo.register') }}" class="text-red-600 font-semibold hover:underline">
+                        Daftar sebagai EO (Tenant) →
                     </a>
                 </p>
             @endif

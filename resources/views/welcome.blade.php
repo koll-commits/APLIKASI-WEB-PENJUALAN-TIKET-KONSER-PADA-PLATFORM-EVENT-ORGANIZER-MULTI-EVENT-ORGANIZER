@@ -15,6 +15,9 @@
             </div>
 
             <div class="flex items-center gap-3">
+                <a href="{{ route('eo.register') }}" class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                    Daftar EO
+                </a>
                 @auth
                     <a href="{{ route('dashboard') }}" class="rounded-lg bg-zinc-100 px-4 py-2 text-sm font-medium hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700">
                         Dashboard Saya ({{ auth()->user()->name }}) →
@@ -71,6 +74,12 @@
                         <h3 class="mt-4 text-lg font-bold group-hover:text-red-600 transition">
                             {{ $event->name }}
                         </h3>
+
+                        @if ($event->tenant)
+                            <p class="mt-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                                Penyelenggara: {{ $event->tenant->display_name }}
+                            </p>
+                        @endif
 
                         <p class="mt-2 text-xs text-zinc-500 line-clamp-2 dark:text-zinc-400">
                             {{ $event->venue ? $event->venue . ' · ' : '' }}{{ $event->starts_at ? $event->starts_at->translatedFormat('d M Y, H:i') : 'Jadwal diumumkan segera' }}
