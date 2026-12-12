@@ -117,6 +117,10 @@
                             <livewire:catalog::catalog-browser :event-slug="$event" />
                         </div>
                     </section>
+
+                    <section id="keranjang" class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                        <livewire:ordering::cart :event-slug="$event" />
+                    </section>
                 </div>
 
                 <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
@@ -131,6 +135,8 @@
 
                 </aside>
             </div>
+
+            <livewire:ordering::item-customizer />
         @endif
     </main>
 
