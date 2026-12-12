@@ -29,6 +29,10 @@ class Order extends Model
     }
 
     /** @return BelongsTo<Event, $this> */
+    public function customerSession(): BelongsTo
+    {
+        return $this->belongsTo(CustomerSession::class);
+    }
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);

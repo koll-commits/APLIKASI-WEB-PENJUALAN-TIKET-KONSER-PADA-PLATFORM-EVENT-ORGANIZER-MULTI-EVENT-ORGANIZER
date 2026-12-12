@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,7 @@ class OrderItem extends Model
         'quantity',
         'modifier_total',
         'line_total',
+        'note',
     ];
 
     protected function casts(): array
@@ -34,5 +36,16 @@ class OrderItem extends Model
     public function tenantOrder(): BelongsTo
     {
         return $this->belongsTo(TenantOrder::class);
+    }
+        /** @return BelongsTo<Catalog, $this> */
+    public function catalog(): BelongsTo
+    {
+        return $this->belongsTo(Catalog::class);
+    }
+
+    /** @return HasMany<OrderItemModifier, $this> */
+    public function modifiers(): HasMany
+    {
+        return $this->hasMany(OrderItemModifier::class);
     }
 }

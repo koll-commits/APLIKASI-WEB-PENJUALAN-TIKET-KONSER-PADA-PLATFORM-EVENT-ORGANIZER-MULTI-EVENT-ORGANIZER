@@ -3,8 +3,12 @@
 use App\Models\CustomerSession;
 use App\Modules\Ordering\Data\CartView;
 use App\Modules\Ordering\Exceptions\CartException;
+use App\Modules\Ordering\Exceptions\CheckoutException;
 use App\Modules\Ordering\Services\CartService;
+use App\Modules\Ordering\Services\CheckoutService;
 use App\Modules\Ordering\Services\ResolveCustomerSession;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -13,9 +17,13 @@ new class extends Component
 {
     public string $eventSlug = '';
 
+    /** Idempotency stabil per muat komponen: klik ganda tidak membuat order dobel. */
+    public string $idempotencyKey = '';
+
     public function mount(string $eventSlug): void
     {
         $this->eventSlug = $eventSlug;
+        $this->idempotencyKey = (string) Str::uuid();
     }
 
     private function session(): ?CustomerSession
@@ -95,6 +103,39 @@ new class extends Component
         app(CartService::class)->remove($session, $lineKey);
         unset($this->cart);
     }
+
+    public function checkout()
+    {
+        $session = $this->session();
+        if ($session === null) {
+            return null;
+        }
+
+        try {
+            $result = app(CheckoutService::class)->checkout($session, $this->idempotencyKey);
+        } catch (CheckoutException $e) {
+            unset($this->cart);
+            $this->addError('cart', $e->getMessage());
+
+            return null;
+        }
+
+        if ($result->trackingToken !== null) {
+            Cookie::queue(cookie(
+                name: 'order_tracking',
+                value: $result->trackingToken,
+                minutes: 240,
+                path: '/',
+                domain: null,
+                secure: request()->isSecure() || app()->isProduction(),
+                httpOnly: true,
+                raw: false,
+                sameSite: 'lax',
+            ));
+        }
+
+        return $this->redirectRoute('customer.order.show', ['event' => $this->eventSlug], navigate: false);
+    }
 };
 ?>
 
@@ -110,6 +151,10 @@ new class extends Component
             <span class="text-xs font-medium text-zinc-500">{{ $this->seatLabel }}</span>
         @endif
     </div>
+
+    @if (session('checkout_error'))
+        <div class="mb-4 rounded-xl bg-red-100 px-3 py-2 text-sm font-medium text-red-800 dark:bg-red-900/40 dark:text-red-300" role="alert" data-test="checkout-error">{{ session('checkout_error') }}</div>
+    @endif
 
     @error('cart')
         <div class="mb-4 rounded-xl bg-red-100 px-3 py-2 text-sm font-medium text-red-800 dark:bg-red-900/40 dark:text-red-300" role="alert">{{ $message }}</div>
@@ -208,9 +253,16 @@ new class extends Component
     </div>
 
     <div class="mt-4">
-        <button type="button" @disabled(! $this->cart?->isOrderable()) data-test="checkout-button"
-            class="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#2557D6] px-4 text-sm font-semibold text-white transition hover:bg-[#1e48b8] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-500">
-            Beli Sekarang
-        </button>
+        @if ($this->cart?->isOrderable())
+            <a href="{{ route('customer.checkout', ['event' => $this->eventSlug]) }}" wire:navigate data-test="checkout-button"
+                class="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#2557D6] px-4 text-sm font-semibold text-white transition hover:bg-[#1e48b8]">
+                Beli Sekarang
+            </a>
+        @else
+            <button type="button" disabled data-test="checkout-button"
+                class="flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-xl bg-zinc-300 px-4 text-sm font-semibold text-zinc-500">
+                Beli Sekarang
+            </button>
+        @endif
     </div>
 </div>

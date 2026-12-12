@@ -206,6 +206,7 @@ final class CartService
             ? collect()
             : ModifierOption::query()
                 ->withoutGlobalScope('tenant')
+                ->with('group:id,name')
                 ->where('tenant_id', $catalog->tenant_id)
                 ->whereIn('id', $modifierIds)
                 ->get();
@@ -238,12 +239,15 @@ final class CartService
             tenantName: $catalog?->tenant->display_name ?? (string) $item['tenant_name_at_add'],
             name: $catalog->name ?? (string) $item['name_at_add'],
             quantity: $quantity,
+            prepMinutes: (int) ($catalog->prep_minutes ?? 0),
             unitPrice: $unitPrice,
             priceAtAdd: (int) $item['price_at_add'],
             modifiers: array_values($options->map(fn (ModifierOption $o): array => [
-                'id' => $o->id,
-                'name' => (string) $o->name,
-                'price_delta' => (int) $o->price_delta,
+            'id' => $o->id,
+            'group_id' => (int) $o->group_id,
+            'group_name' => (string) ($o->group?->name ?? ''),
+            'name' => (string) $o->name,
+            'price_delta' => (int) $o->price_delta,
             ])->all()),
             modifierTotal: $modifierTotal,
             lineTotal: $lineTotal,
