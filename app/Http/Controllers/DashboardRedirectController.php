@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tenant;
+use App\Models\TenantRegistration;
 use App\Models\UserTenantRole;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +33,10 @@ class DashboardRedirectController extends Controller
 
             if ($tenantSlug !== null) {
                 return redirect()->route('tenant.catalog-manager', ['tenant' => $tenantSlug]);
+            }
+
+            if (TenantRegistration::query()->where('user_id', $user->id)->exists()) {
+                return redirect()->route('eo.status');
             }
         }
 

@@ -9,6 +9,8 @@ use App\Modules\Ticketing\Http\Requests\ConcertRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 final class TenantConcertController extends Controller
@@ -34,10 +36,14 @@ final class TenantConcertController extends Controller
     {
         $this->authorize('create', Event::class);
 
-        $data = $request->validated();
+        $data = $request->safe()->except(['poster', 'remove_poster']);
         $data['tenant_id'] = $tenant->id;
         $data['code'] = strtoupper(Str::random(8));
         $data['slug'] = $this->uniqueSlug($request->validated('name'));
+
+        if ($request->file('poster') instanceof UploadedFile) {
+            $data['poster_path'] = $request->file('poster')->store('posters', 'public');
+        }
 
         $concert = Event::create($data);
 
@@ -56,7 +62,17 @@ final class TenantConcertController extends Controller
     {
         $this->authorize('update', $concert);
 
-        $concert->update($request->validated());
+        $data = $request->safe()->except(['poster', 'remove_poster']);
+
+        if ($request->file('poster') instanceof UploadedFile) {
+            $this->deletePoster($concert);
+            $data['poster_path'] = $request->file('poster')->store('posters', 'public');
+        } elseif ($request->boolean('remove_poster')) {
+            $this->deletePoster($concert);
+            $data['poster_path'] = null;
+        }
+
+        $concert->update($data);
 
         return redirect()->route('tenant.concerts.index', ['tenant' => $tenant->slug])
             ->with('status', "Event {$concert->name} diperbarui.");
@@ -71,10 +87,18 @@ final class TenantConcertController extends Controller
             return back()->withErrors(['concert' => 'Hanya event berstatus Draf yang bisa dihapus. Ubah status menjadi Dibatalkan bila perlu.']);
         }
 
+        $this->deletePoster($concert);
         $concert->delete();
 
         return redirect()->route('tenant.concerts.index', ['tenant' => $tenant->slug])
             ->with('status', 'Event dihapus.');
+    }
+
+    private function deletePoster(Event $event): void
+    {
+        if ($event->poster_path) {
+            Storage::disk('public')->delete($event->poster_path);
+        }
     }
 
     /** Slug unik per EO (scope tenant aktif), mis. "rock-fest", "rock-fest-2". */

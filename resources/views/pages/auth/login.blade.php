@@ -1,4 +1,5 @@
 <x-layouts::auth title="Masuk">
+    @php $asOrganizer = request('as') === 'organizer'; @endphp
     <div class="flex flex-col items-center">
         <!-- Logo Tiket -->
         <div class="mb-3 flex justify-center text-zinc-800">
@@ -19,6 +20,14 @@
         <h2 class="mt-4 text-base font-bold text-zinc-900 text-center">
             Masuk ke Akun StageTix Kamu !
         </h2>
+
+        <!-- Pilihan jenis akun: Attendee / Organizer (tampilan; dashboard tetap ditentukan peran akun) -->
+        <x-auth-role-tabs :active="$asOrganizer ? 'organizer' : 'attendee'"
+            :attendee-url="route('login')" :organizer-url="route('login', ['as' => 'organizer'])" />
+
+        @if ($asOrganizer)
+            <p class="mt-3 text-center text-xs text-zinc-500">Masuk untuk mengelola tenant dan event kamu.</p>
+        @endif
 
         <!-- Status Notifikasi / Sesi -->
         @if (session('status'))
@@ -95,7 +104,7 @@
                 </label>
 
                 @if (Route::has('password.request'))
-                    <a href="{{ route('password.request')" class="text-xs text-zinc-500 hover:text-zinc-800 hover:underline">
+                    <a href="{{ route('password.request') }}" class="text-xs text-zinc-500 hover:text-zinc-800 hover:underline">
                         Lupa kata sandi?
                     </a>
                 @endif
@@ -117,12 +126,12 @@
                 </button>
             </div>
 
-            <!-- Link Registrasi -->
+            <!-- Link Registrasi (mengikuti tab yang dipilih) -->
             @if (Route::has('register'))
                 <p class="text-xs text-center text-zinc-500 mt-4">
                     Belum punya akun?
-                    <a href="{{ route('register') }}" class="text-[#0c3248] font-semibold hover:underline">
-                        Daftar
+                    <a href="{{ $asOrganizer ? route('eo.register') : route('register') }}" class="text-[#0c3248] font-semibold hover:underline">
+                        {{ $asOrganizer ? 'Daftar sebagai Organizer' : 'Daftar' }}
                     </a>
                 </p>
             @endif

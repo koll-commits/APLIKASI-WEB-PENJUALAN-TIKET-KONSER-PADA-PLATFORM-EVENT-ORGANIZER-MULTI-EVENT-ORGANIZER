@@ -9,7 +9,12 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function (Request $request, string $event) {
-    $eventModel = Event::query()->where('slug', $event)->first();
+    // Hanya event Terbit/Aktif yang bisa dilihat publik (draf tidak bocor lewat slug).
+    $eventModel = Event::query()
+        ->where('slug', $event)
+        ->whereIn('status', ['active', 'published'])
+        ->with(['tenant:id,display_name,slug'])
+        ->first();
 
     if ($eventModel !== null) {
         $resolver = app(ResolveCustomerSession::class);
@@ -39,5 +44,5 @@ Route::get('/', function (Request $request, string $event) {
         }
     }
 
-    return view('customer.home', ['event' => $event]);
+    return view('customer.home', ['event' => $event, 'eventModel' => $eventModel]);
 })->name('home');

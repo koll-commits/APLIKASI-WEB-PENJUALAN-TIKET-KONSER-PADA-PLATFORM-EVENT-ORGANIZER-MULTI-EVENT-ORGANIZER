@@ -20,6 +20,9 @@
             Buat Akun StageTix Kamu !
         </h2>
 
+        <!-- Pilihan jenis akun: Attendee / Organizer -->
+        <x-auth-role-tabs active="attendee" :attendee-url="route('register')" :organizer-url="route('eo.register')" />
+
         <!-- Status Notifikasi / Sesi -->
         @if (session('status'))
             <div class="mt-3 text-xs text-center text-green-600 font-medium">
@@ -44,7 +47,7 @@
                     required
                     autofocus
                     autocomplete="name"
-                    placeholder="username"
+                    placeholder="Nama lengkap"
                     class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#0c3248] transition"
                 />
                 @error('name')

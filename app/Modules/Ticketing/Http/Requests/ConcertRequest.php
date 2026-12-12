@@ -31,6 +31,8 @@ class ConcertRequest extends FormRequest
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'description' => ['nullable', 'string', 'max:5000'],
             'status' => ['required', Rule::in(array_keys(Event::STATUSES))],
+            'poster' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_poster' => ['nullable', 'boolean'],
         ];
     }
 
@@ -45,6 +47,7 @@ class ConcertRequest extends FormRequest
             'ends_at' => 'waktu selesai',
             'description' => 'deskripsi',
             'status' => 'status',
+            'poster' => 'poster event',
         ];
     }
 }

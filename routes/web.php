@@ -1,23 +1,29 @@
 <?php
 
 use App\Http\Controllers\DashboardRedirectController;
+use App\Http\Controllers\EoRegistrationController;
+use App\Models\Event;
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $events = \App\Models\Event::query()
+    $events = Event::query()
         ->whereIn('status', ['active', 'published'])
-        ->withCount(['tenants' => fn ($q) => $q->where('status', 'active')])
+        ->with(['tenant:id,display_name,slug'])
         ->latest('id')
         ->get();
 
     return view('welcome', compact('events'));
 })->name('home');
 
+Route::get('/eo/register', [EoRegistrationController::class, 'create'])->name('eo.register');
+Route::post('/eo/register', [EoRegistrationController::class, 'store'])->name('eo.register.store');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardRedirectController::class)->name('dashboard');
+    Route::get('/eo/status', [EoRegistrationController::class, 'status'])->name('eo.status');
 });
 
 // Verifikasi email via signed URL (bisa diklik dari HP tanpa harus login di HP)
@@ -34,7 +40,8 @@ Route::get('/email/verify/{id}/{hash}', function (Request $request, string $id, 
     }
 
     if ($request->user() && (string) $request->user()->getKey() === (string) $user->getKey()) {
-        return redirect()->intended(route('dashboard'));
+        // Sama seperti bawaan Fortify: ?verified=1 agar EmailVerificationTest tetap lulus.
+        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
     }
 
     return view('pages.auth.verify-success', ['email' => $user->email]);

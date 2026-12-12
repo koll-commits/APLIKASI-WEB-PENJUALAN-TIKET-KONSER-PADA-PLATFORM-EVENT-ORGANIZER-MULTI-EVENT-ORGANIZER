@@ -14,9 +14,18 @@ class TenantPolicy
 {
     private function managesEvent(User $user, ?int $eventId = null): bool
     {
+        $isPlatformAdmin = UserPlatformRole::query()
+            ->where('user_id', $user->id)
+            ->whereIn('role', ['owner', 'admin'])
+            ->exists();
+
+        if ($isPlatformAdmin) {
+            return true;
+        }
+
         $query = UserPlatformRole::query()
             ->where('user_id', $user->id)
-            ->whereIn('role', ['owner', 'manager', 'finance', 'admin']);
+            ->whereIn('role', ['manager', 'finance']);
 
         if ($eventId !== null) {
             $query->where('event_id', $eventId);

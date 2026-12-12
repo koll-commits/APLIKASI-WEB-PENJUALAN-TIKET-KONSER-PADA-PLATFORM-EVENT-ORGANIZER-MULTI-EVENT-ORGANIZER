@@ -1,4 +1,9 @@
 @props(['title' => 'Admin'])
+@php
+    $pendingEoCount = \App\Models\TenantRegistration::query()->where('status', 'pending')->count();
+    $unreadNotifCount = auth()->user()?->unreadNotifications()->count() ?? 0;
+    $badgeCount = max($pendingEoCount, $unreadNotifCount);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="antialiased">
 <head>
@@ -13,6 +18,13 @@
                 <a href="{{ route('admin.dashboard') }}"
                     class="rounded-lg px-3 py-2 font-medium {{ request()->routeIs('admin.dashboard') ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100' : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800' }}">
                     Ringkasan
+                </a>
+                <a href="{{ route('admin.registrations.index') }}"
+                    class="flex items-center justify-between rounded-lg px-3 py-2 font-medium {{ request()->routeIs('admin.registrations.*') ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100' : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800' }}">
+                    <span>Pendaftaran EO</span>
+                    @if ($pendingEoCount > 0)
+                        <span class="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">{{ $pendingEoCount }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('admin.tenants.index') }}"
                     class="rounded-lg px-3 py-2 font-medium {{ request()->routeIs('admin.tenants.*') ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100' : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800' }}">
@@ -31,6 +43,15 @@
                     <span class="font-semibold">{{ $title }}</span>
                 </div>
                 <div class="flex items-center gap-4">
+                    <a href="{{ route('admin.registrations.index') }}"
+                       class="relative inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                       title="Notifikasi Pendaftaran EO">
+                        <span>🔔</span>
+                        <span class="hidden sm:inline">Notifikasi</span>
+                        @if ($badgeCount > 0)
+                            <span class="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white" data-test="admin-notif-badge">{{ $badgeCount }}</span>
+                        @endif
+                    </a>
                     <span class="text-sm text-zinc-500">{{ auth()->user()?->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
