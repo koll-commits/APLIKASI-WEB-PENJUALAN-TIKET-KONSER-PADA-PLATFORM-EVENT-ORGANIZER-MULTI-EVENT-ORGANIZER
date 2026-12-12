@@ -52,11 +52,17 @@
                     <div>
                         <h2 class="text-lg font-bold">{{ $reg->display_name }} <span class="font-mono text-xs text-zinc-500">{{ $reg->code }}</span></h2>
                         <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                            Event:
-                            <strong>
-                                {{ $reg->registration_type === 'new_event' ? ($reg->event_name ?? 'Event Baru') : ($reg->event?->name ?? '—') }}
-                            </strong>
-                            @if ($reg->event_city) · {{ $reg->event_city }} @endif
+                            @if ($reg->registration_type === 'tenant_only')
+                                Kategori:
+                                <strong>{{ \App\Models\Event::categoryLabel($reg->event_category) }}</strong>
+                                @if ($reg->event) · Event: <strong>{{ $reg->event->name }}</strong> @endif
+                            @else
+                                Event:
+                                <strong>
+                                    {{ $reg->registration_type === 'new_event' ? ($reg->event_name ?? 'Event Baru') : ($reg->event?->name ?? '—') }}
+                                </strong>
+                                @if ($reg->event_city) · {{ $reg->event_city }} @endif
+                            @endif
                         </p>
                         <p class="mt-1 text-xs text-zinc-400">Diajukan pada {{ $reg->created_at?->translatedFormat('d M Y, H:i') }}</p>
                     </div>
@@ -67,14 +73,25 @@
 
                 @if ($reg->status === 'pending')
                     <p class="mt-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
-                        Notifikasi pendaftaran Anda sudah dikirim ke Admin. Setelah disetujui, event akan otomatis dipublikasikan ke katalog dan Anda dapat mengelola tiket/merchandise.
+                        @if ($reg->registration_type === 'tenant_only')
+                            Pendaftaran Anda sudah dikirim ke Admin. Setelah disetujui, Admin menentukan event untuk tenant Anda, lalu Anda dapat melengkapi detail event dan mengelola tiket/merchandise.
+                        @else
+                            Notifikasi pendaftaran Anda sudah dikirim ke Admin. Setelah disetujui, event akan otomatis dipublikasikan ke katalog dan Anda dapat mengelola tiket/merchandise.
+                        @endif
                     </p>
                 @elseif ($reg->status === 'approved' && $reg->tenant)
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-green-50 p-3 text-xs text-green-800 dark:bg-green-950/30 dark:text-green-300">
-                        <span>Pendaftaran disetujui! Event Anda sudah masuk database dan tampil di katalog.</span>
-                        <a href="{{ route('tenant.catalog-manager', ['tenant' => $reg->tenant->slug]) }}" class="font-semibold underline">
-                            Kelola Katalog &amp; Tiket →
-                        </a>
+                        @if ($reg->registration_type === 'tenant_only')
+                            <span>Pendaftaran disetujui! Lengkapi detail event Anda (lokasi, tanggal, deskripsi) lalu terbitkan agar tampil di katalog.</span>
+                            <a href="{{ route('tenant.concerts.index', ['tenant' => $reg->tenant->slug]) }}" class="font-semibold underline">
+                                Lengkapi Event →
+                            </a>
+                        @else
+                            <span>Pendaftaran disetujui! Event Anda sudah masuk database dan tampil di katalog.</span>
+                            <a href="{{ route('tenant.catalog-manager', ['tenant' => $reg->tenant->slug]) }}" class="font-semibold underline">
+                                Kelola Katalog &amp; Tiket →
+                            </a>
+                        @endif
                     </div>
                 @elseif ($reg->status === 'rejected')
                     <p class="mt-4 rounded-lg bg-red-50 p-3 text-xs text-red-800 dark:bg-red-950/30 dark:text-red-300">

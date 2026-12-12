@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\Event;
 use App\Models\TenantRegistration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
@@ -21,9 +22,11 @@ class EoRegistrationSubmitted extends Notification
     /** @return array<string, mixed> */
     public function toDatabase(object $notifiable): array
     {
-        $eventTitle = $this->registration->registration_type === 'new_event'
-            ? ($this->registration->event_name ?? 'Event Baru')
-            : ($this->registration->event?->name ?? 'Event Terpilih');
+        $eventTitle = match ($this->registration->registration_type) {
+            'new_event' => $this->registration->event_name ?? 'Event Baru',
+            'existing_event' => $this->registration->event?->name ?? 'Event Terpilih',
+            default => 'Kategori '.Event::categoryLabel($this->registration->event_category),
+        };
 
         return [
             'registration_id' => $this->registration->id,

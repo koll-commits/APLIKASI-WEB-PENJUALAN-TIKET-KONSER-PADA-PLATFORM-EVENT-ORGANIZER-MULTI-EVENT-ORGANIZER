@@ -32,7 +32,10 @@ new class extends Component
     #[Computed]
     public function event(): ?Event
     {
-        return Event::query()->where('slug', $this->eventSlug)->first();
+        return Event::query()
+            ->where('slug', $this->eventSlug)
+            ->whereIn('status', ['active', 'published'])
+            ->first();
     }
 
     #[Computed]
@@ -65,16 +68,18 @@ new class extends Component
         <x-empty-state title="Event tidak ditemukan" description="Pilih event yang valid untuk melihat katalog." />
     @else
         <div class="flex flex-col gap-2">
-            <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari tiket, merchandise, tenant…"
+            <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari tiket…"
                 class="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-600 dark:bg-zinc-800" />
 
-            <select wire:model.live="tenantId" aria-label="Saring tenant"
-                class="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-600 dark:bg-zinc-800">
-                <option value="">Semua Tenant / EO</option>
-                @foreach ($this->tenants as $tenant)
-                    <option value="{{ $tenant->id }}" wire:key="tenant-{{ $tenant->id }}">{{ $tenant->display_name }}</option>
-                @endforeach
-            </select>
+            @if ($this->tenants->count() > 1)
+                <select wire:model.live="tenantId" aria-label="Saring penyelenggara"
+                    class="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-600 dark:bg-zinc-800">
+                    <option value="">Semua Penyelenggara</option>
+                    @foreach ($this->tenants as $tenant)
+                        <option value="{{ $tenant->id }}" wire:key="tenant-{{ $tenant->id }}">{{ $tenant->display_name }}</option>
+                    @endforeach
+                </select>
+            @endif
 
             <div class="flex gap-2 overflow-x-auto pb-1">
                 <button type="button" wire:click="filterCategory(null)"
@@ -125,7 +130,7 @@ new class extends Component
                 </ul>
             </section>
         @empty
-            <x-empty-state title="Katalog tidak ditemukan" description="Coba kata kunci atau kategori lain." />
+            <x-empty-state title="Belum ada tiket" description="Tiket untuk event ini belum tersedia, atau tidak ada yang cocok dengan pencarianmu." />
         @endforelse
     @endif
 </div>

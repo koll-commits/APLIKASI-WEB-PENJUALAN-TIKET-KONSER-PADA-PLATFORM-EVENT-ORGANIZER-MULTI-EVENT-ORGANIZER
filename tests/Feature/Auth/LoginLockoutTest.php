@@ -124,7 +124,7 @@ class LoginLockoutTest extends TestCase
         UserTenantRole::create(['user_id' => $operator->id, 'tenant_id' => $tenant->id, 'role' => 'operator']);
 
         $this->attempt($operator->email, 'password');
-        $this->get(route('dashboard'))->assertRedirect(route('tenant.dashboard', ['tenant' => $tenant->slug]));
+        $this->get(route('dashboard'))->assertRedirect(route('tenant.catalog-manager', ['tenant' => $tenant->slug]));
         $this->get(route('tenant.dashboard', ['tenant' => $tenant->slug]))->assertOk();
     }
 

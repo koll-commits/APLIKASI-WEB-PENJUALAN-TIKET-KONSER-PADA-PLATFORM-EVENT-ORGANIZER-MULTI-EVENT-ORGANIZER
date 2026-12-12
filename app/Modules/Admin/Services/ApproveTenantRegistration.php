@@ -16,9 +16,13 @@ use Illuminate\Support\Str;
 
 /**
  * Konfirmasi pendaftaran EO (Tenant) oleh Admin:
- * - Setujui: aktifkan Tenant, masukkan/hubungkan Event ke tabel `events` dengan `tenant_id` sebagai
- *   penanda pemilik, bentuk balance + komisi awal + role owner + rekening bank (jika ada),
- *   sehingga event dan tenant langsung tampil di katalog publik.
+ * - Setujui: aktifkan Tenant dan hubungkan ke Event yang DITETAPKAN ADMIN. Pendaftaran `tenant_only`
+ *   (alur baru) hanya membawa kategori; Admin memilih event yang sudah ada, atau (tanpa pilihan)
+ *   sistem membuat event kosong berstatus `draft` yang tidak tampil di katalog sampai EO
+ *   melengkapi detailnya dan menerbitkannya dari portal tenant. Pendaftaran lama
+ *   (`new_event` / `existing_event`) tetap didukung.
+ *   Selain itu dibentuk balance + komisi awal + role owner + rekening bank (jika ada).
+ * - Email PIC wajib sudah terverifikasi sebelum pendaftaran boleh disetujui.
  * - Tolak: tandai pendaftaran sebagai `rejected` beserta alasan tanpa mempublikasikan ke katalog.
  */
 final class ApproveTenantRegistration
@@ -28,22 +32,33 @@ final class ApproveTenantRegistration
         private AssignTenantRole $roles,
     ) {}
 
-    public function approve(TenantRegistration $registration, User $reviewer, float $commissionRate = 0.10): Tenant
+    public function approve(TenantRegistration $registration, User $reviewer, float $commissionRate = 0.10, ?int $eventId = null): Tenant
     {
-        return DB::transaction(function () use ($registration, $reviewer, $commissionRate): Tenant {
+        return DB::transaction(function () use ($registration, $reviewer, $commissionRate, $eventId): Tenant {
             $locked = TenantRegistration::query()->lockForUpdate()->findOrFail($registration->id);
 
             if (! $locked->isPending()) {
                 throw new DomainException('Pendaftaran EO ini sudah diproses sebelumnya.');
             }
 
-            if ($locked->registration_type === 'new_event') {
+            $pic = $locked->user_id ? User::query()->find($locked->user_id) : null;
+            if (! $pic instanceof User || ! $pic->hasVerifiedEmail()) {
+                throw new DomainException('Email penanggung jawab belum diverifikasi. Pendaftaran belum dapat disetujui.');
+            }
+
+            if ($eventId !== null) {
+                // Alur baru: event ditetapkan Admin dari daftar event yang sudah ada.
+                $event = Event::query()->findOrFail($eventId);
+            } elseif ($locked->registration_type === 'new_event') {
                 $event = $this->createEventFromRegistration($locked);
-            } else {
+            } elseif ($locked->registration_type === 'existing_event') {
                 $event = Event::query()->findOrFail((int) $locked->event_id);
                 if (! in_array($event->status, ['active', 'published'], true)) {
                     $event->forceFill(['status' => 'published'])->save();
                 }
+            } else {
+                // tenant_only tanpa pilihan Admin: siapkan event kosong (draft) untuk dilengkapi EO.
+                $event = $this->createDraftEventFromRegistration($locked);
             }
 
             $code = $this->uniqueTenantCode($event->id, $locked->code);
@@ -82,7 +97,6 @@ final class ApproveTenantRegistration
                 $owner->forceFill([
                     'role' => $owner->isAdmin() ? $owner->role : 'tenant',
                     'status' => 'active',
-                    'email_verified_at' => $owner->email_verified_at ?? now(),
                 ])->save();
 
                 $this->roles->assign($tenant, $owner, 'owner');
@@ -185,6 +199,39 @@ final class ApproveTenantRegistration
             'tax_rate' => 0.1000,
             'service_fee_rate' => 0.0200,
             'status' => 'published',
+        ]);
+        $event->save();
+
+        return $event;
+    }
+
+    /**
+     * Event kosong berstatus `draft` untuk pendaftaran tenant_only. Tidak tampil di katalog
+     * (katalog hanya memuat `active`/`published`); EO mengisi venue, tanggal, dsb. lalu menerbitkannya.
+     */
+    private function createDraftEventFromRegistration(TenantRegistration $registration): Event
+    {
+        $name = Str::limit($registration->display_name.' — '.Event::categoryLabel($registration->event_category), 120, '');
+        $baseSlug = Str::slug($name) ?: 'event';
+        $slug = $baseSlug;
+        $i = 2;
+        while (Event::query()->where('slug', $slug)->exists()) {
+            $slug = $baseSlug.'-'.$i++;
+        }
+
+        do {
+            $code = 'EVT-'.strtoupper(Str::random(6));
+        } while (Event::query()->where('code', $code)->exists());
+
+        $event = (new Event)->forceFill([
+            'code' => $code,
+            'slug' => $slug,
+            'name' => $name,
+            'category' => $registration->event_category,
+            'description' => $registration->event_description,
+            'tax_rate' => 0.1000,
+            'service_fee_rate' => 0.0200,
+            'status' => 'draft',
         ]);
         $event->save();
 

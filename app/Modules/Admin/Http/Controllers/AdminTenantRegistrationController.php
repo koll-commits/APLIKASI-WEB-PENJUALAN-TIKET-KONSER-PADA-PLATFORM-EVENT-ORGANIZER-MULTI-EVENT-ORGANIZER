@@ -3,6 +3,7 @@
 namespace App\Modules\Admin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Event;
 use App\Models\TenantRegistration;
 use App\Models\UserPlatformRole;
 use App\Modules\Admin\Services\ApproveTenantRegistration;
@@ -45,7 +46,12 @@ final class AdminTenantRegistrationController extends Controller
 
         $unreadNotifications = $request->user()?->unreadNotifications()->latest()->limit(10)->get() ?? collect();
 
-        return view('admin::registrations.index', compact('pending', 'history', 'unreadNotifications'));
+        // Daftar event untuk dropdown "Event untuk tenant ini" saat Admin menyetujui.
+        $events = Event::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'city', 'category', 'status', 'tenant_id']);
+
+        return view('admin::registrations.index', compact('pending', 'history', 'unreadNotifications', 'events'));
     }
 
     public function approve(Request $request, TenantRegistration $registration): RedirectResponse
@@ -54,19 +60,25 @@ final class AdminTenantRegistrationController extends Controller
 
         $data = $request->validate([
             'commission_rate' => ['nullable', 'numeric', 'between:0,100'],
+            'event_id' => ['nullable', 'integer', 'exists:events,id'],
         ]);
 
         $rate = isset($data['commission_rate']) ? ((float) $data['commission_rate'] / 100) : 0.10;
 
         try {
-            $tenant = $this->service->approve($registration, $request->user(), $rate);
+            $tenant = $this->service->approve(
+                $registration,
+                $request->user(),
+                $rate,
+                isset($data['event_id']) ? (int) $data['event_id'] : null,
+            );
         } catch (DomainException $e) {
             return back()->withErrors(['registration' => $e->getMessage()]);
         }
 
         return redirect()
             ->route('admin.registrations.index')
-            ->with('status', "Pendaftaran EO \"{$tenant->display_name}\" disetujui! Event dan tenant kini aktif & tampil di katalog.");
+            ->with('status', "Pendaftaran EO \"{$tenant->display_name}\" disetujui! Tenant kini aktif. Event yang berstatus Draf baru tampil di katalog setelah EO melengkapi dan menerbitkannya.");
     }
 
     public function reject(Request $request, TenantRegistration $registration): RedirectResponse

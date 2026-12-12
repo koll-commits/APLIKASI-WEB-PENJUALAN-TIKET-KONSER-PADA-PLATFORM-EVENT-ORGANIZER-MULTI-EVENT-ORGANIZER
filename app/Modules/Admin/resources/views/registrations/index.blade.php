@@ -13,7 +13,7 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 class="text-xl font-semibold">Notifikasi &amp; Konfirmasi Pendaftaran EO</h1>
-            <p class="text-sm text-zinc-500">Tinjau pengajuan tenant EO baru. Jika disetujui, event dan tenant otomatis aktif di katalog publik.</p>
+            <p class="text-sm text-zinc-500">Tinjau pengajuan tenant EO baru dan tentukan event-nya. Event berstatus Draf baru tampil di katalog setelah EO melengkapi dan menerbitkannya.</p>
         </div>
         @if ($unreadNotifications->isNotEmpty())
             <form method="POST" action="{{ route('admin.notifications.read-all') }}">
@@ -39,6 +39,12 @@
                             <span class="rounded bg-zinc-100 px-2 py-0.5 font-mono text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ $reg->code }}</span>
                         </div>
                         <p class="text-sm text-zinc-600 dark:text-zinc-400">PIC: <strong>{{ $reg->pic_name }}</strong> ({{ $reg->pic_email }})</p>
+                        @php $picVerified = (bool) $reg->user?->hasVerifiedEmail(); @endphp
+                        <p>
+                            <span class="rounded px-2 py-0.5 text-xs font-medium {{ $picVerified ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                                {{ $picVerified ? 'Email terverifikasi' : 'Email belum diverifikasi' }}
+                            </span>
+                        </p>
                         @if ($reg->bank_code)
                             <p class="text-xs text-zinc-500">Rekening: {{ $reg->bank_code }} ••{{ $reg->account_last4 }} ({{ $reg->account_holder }})</p>
                         @endif
@@ -48,9 +54,18 @@
                     <!-- Info Event yang Didaftarkan -->
                     <div class="rounded-xl bg-zinc-50 p-3 text-sm dark:bg-zinc-800/60">
                         <p class="text-xs font-semibold uppercase text-zinc-500">
-                            {{ $reg->registration_type === 'new_event' ? 'Pengajuan Event Baru' : 'Gabung Event Tersedia' }}
+                            @if ($reg->registration_type === 'tenant_only')
+                                Kategori Event Pilihan
+                            @else
+                                {{ $reg->registration_type === 'new_event' ? 'Pengajuan Event Baru' : 'Gabung Event Tersedia' }}
+                            @endif
                         </p>
-                        @if ($reg->registration_type === 'new_event')
+                        @if ($reg->registration_type === 'tenant_only')
+                            <p class="mt-1 font-semibold">{{ \App\Models\Event::categoryLabel($reg->event_category) }}</p>
+                            @if ($reg->event_description)
+                                <p class="mt-1 text-xs text-zinc-500">{{ $reg->event_description }}</p>
+                            @endif
+                        @elseif ($reg->registration_type === 'new_event')
                             <p class="mt-1 font-semibold">{{ $reg->event_name }}</p>
                             <p class="text-xs text-zinc-500">{{ $reg->event_venue }}, {{ $reg->event_city }}</p>
                             @if ($reg->event_starts_at)
@@ -66,11 +81,26 @@
                     <div class="flex flex-col justify-center gap-3">
                         <form method="POST" action="{{ route('admin.registrations.approve', $reg) }}" class="flex flex-wrap items-center gap-2">
                             @csrf
+                            @if ($reg->registration_type === 'tenant_only')
+                                <div class="w-full">
+                                    <label for="event_id_{{ $reg->id }}" class="text-xs text-zinc-500">Event untuk tenant ini</label>
+                                    <select id="event_id_{{ $reg->id }}" name="event_id"
+                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800">
+                                        <option value="">— Buat event draft ({{ \App\Models\Event::categoryLabel($reg->event_category) }}) —</option>
+                                        @foreach ($events->sortByDesc(fn ($e) => $e->category === $reg->event_category ? 1 : 0)->values() as $ev)
+                                            <option value="{{ $ev->id }}">
+                                                {{ $ev->name }}{{ $ev->city ? ' — '.$ev->city : '' }}{{ $ev->category ? ' ['.\App\Models\Event::categoryLabel($ev->category).']' : '' }} ({{ $ev->status }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endif
                             <label class="text-xs text-zinc-500">Komisi (%)</label>
                             <input type="number" name="commission_rate" value="10" min="0" max="100" step="0.5"
                                 class="w-20 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800" />
-                            <button type="submit"
-                                class="flex-1 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">
+                            <button type="submit" @disabled(! $picVerified)
+                                @if (! $picVerified) title="Email PIC belum diverifikasi" @endif
+                                class="flex-1 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
                                 ✓ Setujui &amp; Aktifkan
                             </button>
                         </form>

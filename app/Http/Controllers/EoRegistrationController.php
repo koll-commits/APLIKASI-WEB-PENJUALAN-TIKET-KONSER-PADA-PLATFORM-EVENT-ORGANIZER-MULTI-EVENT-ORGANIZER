@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserPlatformRole;
 use App\Models\UserTenantRole;
 use App\Notifications\EoRegistrationSubmitted;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,16 +20,16 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
+/**
+ * Pendaftaran Organizer (EO / tenant). Pendaftar hanya mengisi data tenant + memilih KATEGORI event;
+ * event yang sebenarnya ditetapkan Admin saat menyetujui (ApproveTenantRegistration), lalu EO
+ * melengkapi detail event lewat portal tenant. Data tertahan di `tenant_registrations` (pending).
+ */
 class EoRegistrationController extends Controller
 {
     public function create(): View
     {
-        $events = Event::query()
-            ->whereIn('status', ['active', 'published'])
-            ->orderBy('name')
-            ->get(['id', 'name', 'venue', 'city', 'starts_at']);
-
-        return view('eo.register', compact('events'));
+        return view('eo.register', ['categories' => Event::CATEGORIES]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -38,14 +39,8 @@ class EoRegistrationController extends Controller
 
         $rules = [
             'display_name' => ['required', 'string', 'max:120'],
-            'code' => ['required', 'alpha_dash', 'max:30'],
-            'registration_type' => ['required', Rule::in(['new_event', 'existing_event'])],
-            'event_id' => ['required_if:registration_type,existing_event', 'nullable', 'integer', 'exists:events,id'],
-            'event_name' => ['required_if:registration_type,new_event', 'nullable', 'string', 'max:150'],
-            'event_venue' => ['required_if:registration_type,new_event', 'nullable', 'string', 'max:150'],
-            'event_city' => ['required_if:registration_type,new_event', 'nullable', 'string', 'max:80'],
-            'event_starts_at' => ['required_if:registration_type,new_event', 'nullable', 'date'],
-            'event_ends_at' => ['nullable', 'date', 'after_or_equal:event_starts_at'],
+            'code' => ['nullable', 'alpha_dash', 'max:30'],
+            'event_category' => ['required', Rule::in(array_keys(Event::CATEGORIES))],
             'event_description' => ['nullable', 'string', 'max:2000'],
             'bank_code' => ['nullable', 'string', 'max:20'],
             'account_holder' => ['nullable', 'string', 'max:120'],
@@ -59,41 +54,39 @@ class EoRegistrationController extends Controller
         }
 
         $data = $request->validate($rules, [], [
-            'display_name' => 'nama EO / tenant',
+            'display_name' => 'nama organisasi / EO',
             'code' => 'kode EO',
-            'event_id' => 'event pilihan',
-            'event_name' => 'nama event',
-            'event_venue' => 'lokasi / venue event',
-            'event_city' => 'kota event',
-            'event_starts_at' => 'waktu mulai event',
-            'event_ends_at' => 'waktu selesai event',
-            'pic_name' => 'nama penanggung jawab',
-            'pic_email' => 'email penanggung jawab',
+            'event_category' => 'kategori event',
+            'event_description' => 'keterangan',
+            'pic_name' => 'nama lengkap',
+            'pic_email' => 'email',
             'password' => 'kata sandi',
             'account_number' => 'nomor rekening',
         ]);
 
         $registration = DB::transaction(function () use ($data, $user, $isGuest): TenantRegistration {
             if ($isGuest) {
+                // Email belum terverifikasi: PIC wajib verifikasi lewat link yang dikirim (event Registered).
                 $user = (new User)->forceFill([
                     'name' => $data['pic_name'],
                     'email' => $data['pic_email'],
                     'password' => Hash::make($data['password']),
                     'role' => 'tenant',
                     'status' => 'active',
-                    'email_verified_at' => now(),
                 ]);
                 $user->save();
             }
 
-            $slug = Str::slug($data['display_name']) ?: Str::slug($data['code']);
+            $code = strtoupper($data['code'] ?? '') ?: $this->generateCode($data['display_name']);
+            $slug = Str::slug($data['display_name']) ?: Str::slug($code);
+
             $accountNumber = $data['account_number'] ?? null;
 
             $registration = TenantRegistration::create([
                 'user_id' => $user->id,
-                'event_id' => $data['registration_type'] === 'existing_event' ? (int) $data['event_id'] : null,
+                'event_id' => null,
                 'display_name' => $data['display_name'],
-                'code' => strtoupper($data['code']),
+                'code' => $code,
                 'slug' => $slug,
                 'pic_name' => $isGuest ? $data['pic_name'] : $user->name,
                 'pic_email' => $isGuest ? $data['pic_email'] : $user->email,
@@ -101,13 +94,9 @@ class EoRegistrationController extends Controller
                 'account_holder' => $data['account_holder'] ?? null,
                 'account_number_cipher' => $accountNumber,
                 'account_last4' => $accountNumber ? Str::substr((string) $accountNumber, -4) : null,
-                'registration_type' => $data['registration_type'],
-                'event_name' => $data['registration_type'] === 'new_event' ? $data['event_name'] : null,
-                'event_venue' => $data['registration_type'] === 'new_event' ? $data['event_venue'] : null,
-                'event_city' => $data['registration_type'] === 'new_event' ? $data['event_city'] : null,
-                'event_starts_at' => $data['registration_type'] === 'new_event' ? $data['event_starts_at'] : null,
-                'event_ends_at' => $data['registration_type'] === 'new_event' ? ($data['event_ends_at'] ?? null) : null,
-                'event_description' => $data['registration_type'] === 'new_event' ? ($data['event_description'] ?? null) : null,
+                'registration_type' => 'tenant_only',
+                'event_category' => $data['event_category'],
+                'event_description' => $data['event_description'] ?? null,
                 'status' => 'pending',
             ]);
 
@@ -132,8 +121,14 @@ class EoRegistrationController extends Controller
         });
 
         if ($isGuest && $registration->user) {
+            event(new Registered($registration->user)); // memicu email verifikasi (Mailtrap)
             Auth::login($registration->user);
             $request->session()->regenerate();
+        }
+
+        // Belum verifikasi email -> arahkan ke halaman verifikasi (route `verified` akan menahan eo.status).
+        if ($registration->user && ! $registration->user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')->with('eo_submitted', true);
         }
 
         return redirect()->route('eo.status')
@@ -157,5 +152,12 @@ class EoRegistrationController extends Controller
 
         return view('eo.status', compact('registrations', 'activeTenant'));
     }
-}
 
+    /** Kode EO otomatis dari nama organisasi (alfanumerik, maks. 12 huruf kapital). */
+    private function generateCode(string $name): string
+    {
+        $base = strtoupper(Str::substr((string) preg_replace('/[^A-Za-z0-9]/', '', $name), 0, 12));
+
+        return $base !== '' ? $base : 'EO'.strtoupper(Str::random(4));
+    }
+}

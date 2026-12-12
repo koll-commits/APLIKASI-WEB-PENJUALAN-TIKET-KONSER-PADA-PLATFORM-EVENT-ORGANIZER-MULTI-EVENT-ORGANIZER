@@ -4,7 +4,7 @@
         <ul class="list-disc ps-4">@foreach ($errors->all() as $err)<li>{{ $err }}</li>@endforeach</ul>
     </div>
 @endif
-<form method="POST" action="{{ $action }}" class="grid max-w-3xl gap-6 md:grid-cols-2">
+<form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="grid max-w-3xl gap-6 md:grid-cols-2">
     @csrf
     @if ($c) @method('PATCH') @endif
     <fieldset class="space-y-4">
@@ -30,6 +30,21 @@
                 @endforeach
             </select>
             <p class="text-xs text-zinc-500">Draf tidak tampil ke pembeli. Terbit tampil di katalog event.</p>
+        </div>
+    </fieldset>
+    <fieldset class="space-y-3 md:col-span-2">
+        <legend class="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-500">Poster event</legend>
+        @if ($c?->posterUrl())
+            <img src="{{ $c->posterUrl() }}" alt="Poster {{ $c->name }}" class="h-40 w-auto rounded-lg border border-zinc-200 object-cover dark:border-zinc-700">
+            <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+                <input type="checkbox" name="remove_poster" value="1" class="rounded border-zinc-300">
+                Hapus poster saat ini
+            </label>
+        @endif
+        <div class="flex flex-col gap-1">
+            <input id="poster" name="poster" type="file" accept="image/jpeg,image/png,image/webp"
+                class="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-zinc-200 dark:text-zinc-300 dark:file:bg-zinc-800">
+            <p class="text-xs text-zinc-500">Opsional. JPG, PNG, atau WebP, maksimal 2 MB. Rasio 16:9 atau 4:3 paling pas.</p>
         </div>
     </fieldset>
     <div class="flex gap-2 md:col-span-2">

@@ -21,6 +21,7 @@ class TenantRegistration extends Model
         'account_number_cipher',
         'account_last4',
         'registration_type',
+        'event_category',
         'event_name',
         'event_venue',
         'event_city',

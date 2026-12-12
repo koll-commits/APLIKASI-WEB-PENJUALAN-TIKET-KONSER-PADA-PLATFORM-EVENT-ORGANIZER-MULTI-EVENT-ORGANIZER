@@ -46,7 +46,7 @@
                     <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm dark:bg-zinc-900">
                         <div>
                             <strong>{{ $reg->display_name }}</strong>
-                            <span class="text-xs text-zinc-500">· {{ $reg->registration_type === 'new_event' ? $reg->event_name : ($reg->event?->name ?? '—') }}</span>
+                            <span class="text-xs text-zinc-500">· {{ match ($reg->registration_type) { 'new_event' => $reg->event_name, 'existing_event' => $reg->event?->name ?? '—', default => 'Kategori '.\App\Models\Event::categoryLabel($reg->event_category) } }}</span>
                         </div>
                         <a href="{{ route('admin.registrations.index') }}" class="text-xs font-semibold text-red-600 hover:underline">Tinjau &amp; Konfirmasi →</a>
                     </li>
