@@ -18,6 +18,14 @@ class Tenant extends Model
     // event_id di-set eksplisit oleh sistem/admin
     protected $fillable = ['code', 'slug', 'display_name', 'status'];
 
+    protected function casts(): array
+    {
+        return [
+            'pre_order_enabled' => 'boolean',
+            'pre_order_slot_capacity' => 'integer',
+        ];
+    }
+
         public function concerts(): HasMany
     {
         return $this->hasMany(Event::class, 'tenant_id');
@@ -39,6 +47,12 @@ class Tenant extends Model
     public function balance(): HasOne
     {
         return $this->hasOne(TenantBalance::class);
+    }
+
+    /** @return HasMany<TenantOperatingHour, $this> */
+    public function operatingHours(): HasMany
+    {
+        return $this->hasMany(TenantOperatingHour::class);
     }
 
     /** @return HasMany<Catalog, $this> */
