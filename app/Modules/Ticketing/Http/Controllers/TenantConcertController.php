@@ -3,6 +3,7 @@
 namespace App\Modules\Ticketing\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Catalog;
 use App\Models\Event;
 use App\Models\Tenant;
 use App\Modules\Ticketing\Http\Requests\ConcertRequest;
@@ -85,6 +86,10 @@ final class TenantConcertController extends Controller
         // Event yang sudah terbit/dibatalkan tidak dihapus agar riwayat tetap utuh.
         if ($concert->status !== 'draft') {
             return back()->withErrors(['concert' => 'Hanya event berstatus Draf yang bisa dihapus. Ubah status menjadi Dibatalkan bila perlu.']);
+        }
+
+        if (Catalog::query()->where('event_id', $concert->id)->exists()) {
+            return back()->withErrors(['concert' => 'Event ini masih punya tiket/item katalog. Hapus atau pindahkan item tersebut terlebih dahulu.']);
         }
 
         $this->deletePoster($concert);

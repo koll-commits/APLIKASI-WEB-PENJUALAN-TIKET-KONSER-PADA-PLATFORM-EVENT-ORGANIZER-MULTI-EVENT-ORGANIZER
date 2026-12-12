@@ -17,7 +17,13 @@ class Catalog extends Model
     /** @use HasFactory<CatalogFactory> */
     use HasFactory;
 
-    // tenant_id & category_id di-set eksplisit oleh sistem domain
+    /** Kategori tiket bawaan (EO tidak bisa menambah). Dipetakan ke catalog_categories per tenant. */
+    public const TICKET_CATEGORIES = [
+        'vip' => 'VIP',
+        'reguler' => 'Reguler',
+    ];
+
+    // tenant_id, category_id & event_id di-set eksplisit oleh sistem domain
     protected $fillable = ['name', 'base_price', 'stock_qty', 'is_available', 'prep_minutes'];
 
     protected function casts(): array
@@ -41,6 +47,13 @@ class Catalog extends Model
     {
         return $this->belongsTo(CatalogCategory::class, 'category_id');
     }
+
+    /** Event tujuan tiket/item ini (null = data lama tanpa event). @return BelongsTo<Event, $this> */
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(Event::class, 'event_id');
+    }
+
     public function modifierGroups(): BelongsToMany
     {
     return $this->belongsToMany(

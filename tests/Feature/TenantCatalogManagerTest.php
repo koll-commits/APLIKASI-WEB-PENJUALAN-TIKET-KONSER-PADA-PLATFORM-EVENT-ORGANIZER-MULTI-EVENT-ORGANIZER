@@ -38,15 +38,25 @@ class TenantCatalogManagerTest extends TestCase
             ->assertSeeLivewire('catalog::catalog-manager');
     }
 
+    private function eventFor(Tenant $tenant, array $attrs = []): Event
+    {
+        return Event::factory()->create(array_merge([
+            'tenant_id' => $tenant->id,
+            'category' => 'musik',
+            'status' => 'published',
+        ], $attrs));
+    }
+
     public function test_member_creates_catalog_with_tenant_id_from_context(): void
     {
         [$tenant, $user] = $this->tenantWithMember();
-        $category = CatalogCategory::factory()->create(['tenant_id' => $tenant->id]);
+        $event = $this->eventFor($tenant);
 
         Livewire::actingAs($user)
             ->test('catalog::catalog-manager', ['tenantId' => $tenant->id])
             ->set('name', 'Tiket VIP Day 1')
-            ->set('categoryId', $category->id)
+            ->set('eventId', $event->id)
+            ->set('ticketCategory', 'vip')
             ->set('basePrice', 150000)
             ->set('stockQty', 50)
             ->call('createCatalog')
@@ -54,6 +64,93 @@ class TenantCatalogManagerTest extends TestCase
 
         $catalog = Catalog::withoutGlobalScope('tenant')->where('name', 'Tiket VIP Day 1')->firstOrFail();
         $this->assertSame($tenant->id, $catalog->tenant_id);
+        $this->assertSame($event->id, $catalog->event_id);
+        $this->assertSame('VIP', $catalog->category->name);
+    }
+
+    public function test_item_only_goes_to_the_selected_event(): void
+    {
+        [$tenant, $user] = $this->tenantWithMember();
+        $eventA = $this->eventFor($tenant, ['name' => 'Event A']);
+        $eventB = $this->eventFor($tenant, ['name' => 'Event B']);
+
+        Livewire::actingAs($user)
+            ->test('catalog::catalog-manager', ['tenantId' => $tenant->id])
+            ->set('name', 'Tiket A')
+            ->set('eventId', $eventA->id)
+            ->set('ticketCategory', 'reguler')
+            ->call('createCatalog')
+            ->assertHasNoErrors();
+
+        $this->assertSame(1, Catalog::withoutGlobalScope('tenant')->where('event_id', $eventA->id)->count());
+        $this->assertSame(0, Catalog::withoutGlobalScope('tenant')->where('event_id', $eventB->id)->count());
+    }
+
+    public function test_event_is_required_and_must_belong_to_the_tenant(): void
+    {
+        [$tenant, $user] = $this->tenantWithMember();
+        $otherTenant = Tenant::factory()->create(['event_id' => Event::factory()->create()->id]);
+        $foreignEvent = $this->eventFor($otherTenant);
+        $cancelled = $this->eventFor($tenant, ['status' => 'cancelled']);
+
+        $component = Livewire::actingAs($user)
+            ->test('catalog::catalog-manager', ['tenantId' => $tenant->id])
+            ->set('name', 'Tiket X')
+            ->set('ticketCategory', 'vip');
+
+        $component->call('createCatalog')->assertHasErrors(['eventId' => 'required']);
+        $component->set('eventId', $foreignEvent->id)->call('createCatalog')->assertHasErrors(['eventId' => 'exists']);
+        $component->set('eventId', $cancelled->id)->call('createCatalog')->assertHasErrors(['eventId' => 'exists']);
+
+        $this->assertSame(0, Catalog::withoutGlobalScope('tenant')->where('name', 'Tiket X')->count());
+    }
+
+    public function test_ticket_category_must_be_one_of_the_defaults(): void
+    {
+        [$tenant, $user] = $this->tenantWithMember();
+        $event = $this->eventFor($tenant);
+
+        Livewire::actingAs($user)
+            ->test('catalog::catalog-manager', ['tenantId' => $tenant->id])
+            ->set('name', 'Tiket Y')
+            ->set('eventId', $event->id)
+            ->set('ticketCategory', 'platinum')
+            ->call('createCatalog')
+            ->assertHasErrors(['ticketCategory' => 'in']);
+    }
+
+    public function test_event_category_filter_limits_the_event_options(): void
+    {
+        [$tenant, $user] = $this->tenantWithMember();
+        $musik = $this->eventFor($tenant, ['category' => 'musik']);
+        $seni = $this->eventFor($tenant, ['category' => 'seni']);
+
+        $component = Livewire::actingAs($user)
+            ->test('catalog::catalog-manager', ['tenantId' => $tenant->id])
+            ->set('eventId', $seni->id)
+            ->call('selectEventCategory', 'musik');
+
+        $component->assertSet('eventId', null);
+        $this->assertSame([$musik->id], $component->instance()->events->pluck('id')->all());
+    }
+
+    public function test_public_catalog_shows_item_only_on_its_event(): void
+    {
+        [$tenant] = $this->tenantWithMember();
+        $tenant->update(['status' => 'active']);
+        $eventA = $this->eventFor($tenant);
+        $eventB = $this->eventFor($tenant);
+        $category = CatalogCategory::factory()->create(['tenant_id' => $tenant->id]);
+        $item = Catalog::factory()->create([
+            'tenant_id' => $tenant->id,
+            'category_id' => $category->id,
+            'event_id' => $eventA->id,
+        ]);
+
+        $query = app(\App\Modules\Catalog\Services\PublicCatalogQuery::class);
+
+        $this->assertTrue($query->forEvent($eventA)->contains('id', $item->id));
+        $this->assertFalse($query->forEvent($eventB)->contains('id', $item->id));
     }
 
     public function test_toggle_and_restock_are_atomic_and_audited(): void

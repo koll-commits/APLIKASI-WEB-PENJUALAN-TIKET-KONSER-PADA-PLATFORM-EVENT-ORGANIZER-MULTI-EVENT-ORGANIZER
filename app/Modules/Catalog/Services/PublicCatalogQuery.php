@@ -25,12 +25,24 @@ final class PublicCatalogQuery
             });
     }
 
+    /**
+     * Item yang sudah dipilihkan event hanya tampil di event itu; item lama (event_id null)
+     * tetap mengikuti aturan tenant seperti sebelumnya.
+     */
+    private function catalogEventScope(Event $event): \Closure
+    {
+        return function (Builder $c) use ($event): void {
+            $c->whereNull('event_id')->orWhere('event_id', $event->id);
+        };
+    }
+
     /** @return Collection<int, Catalog> */
     public function forEvent(Event $event): Collection
     {
         return Catalog::query()
             ->withoutGlobalScope('tenant')
             ->where('is_available', true)
+            ->where($this->catalogEventScope($event))
             ->whereHas('tenant', fn (Builder $q) => $this->applyEventTenantScope($q, $event))
             ->orderBy('name')
             ->get();
@@ -42,6 +54,7 @@ final class PublicCatalogQuery
         return Catalog::query()
             ->withoutGlobalScope('tenant')
             ->sellable()
+            ->where($this->catalogEventScope($event))
             ->whereHas('tenant', fn (Builder $q) => $this->applyEventTenantScope($q, $event))
             ->when($tenantId !== null, fn (Builder $q) => $q->where('tenant_id', $tenantId))
             ->when($search !== '', fn (Builder $q) => $q->where('name', 'like', '%'.$search.'%'))
@@ -56,6 +69,7 @@ final class PublicCatalogQuery
     {
         return Catalog::query()
             ->withoutGlobalScope('tenant')
+            ->where($this->catalogEventScope($event))
             ->whereHas('tenant', fn (Builder $q) => $this->applyEventTenantScope($q, $event))
             ->when($tenantId !== null, fn (Builder $q) => $q->where('tenant_id', $tenantId))
             ->when($category !== null && $category !== '', fn (Builder $q) => $q->whereHas('category',
