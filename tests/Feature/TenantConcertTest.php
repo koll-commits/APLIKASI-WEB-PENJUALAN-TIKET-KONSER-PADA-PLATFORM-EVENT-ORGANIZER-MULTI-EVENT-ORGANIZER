@@ -32,6 +32,7 @@ class TenantConcertTest extends TestCase
     {
         return array_merge([
             'name' => 'Rock in Jakarta',
+            'category' => 'musik',
             'venue' => 'Istora Senayan',
             'city' => 'Jakarta',
             'starts_at' => now()->addMonth()->format('Y-m-d\TH:i'),
@@ -51,7 +52,19 @@ class TenantConcertTest extends TestCase
         $this->post(route('tenant.concerts.store', ['tenant' => $tenant->slug]), $this->payload())
             ->assertRedirect(route('tenant.concerts.index', ['tenant' => $tenant->slug]));
 
-        $this->assertDatabaseHas('events', ['tenant_id' => $tenant->id, 'name' => 'Rock in Jakarta', 'slug' => 'rock-in-jakarta']);
+        $this->assertDatabaseHas('events', ['tenant_id' => $tenant->id, 'name' => 'Rock in Jakarta', 'slug' => 'rock-in-jakarta', 'category' => 'musik']);
+    }
+
+    public function test_event_category_must_be_one_of_the_admin_defined_categories(): void
+    {
+        $tenant = $this->tenant();
+        $this->actingAs($this->memberOf($tenant));
+        $url = route('tenant.concerts.store', ['tenant' => $tenant->slug]);
+
+        $this->post($url, $this->payload(['category' => 'olahraga']))->assertSessionHasErrors('category');
+        $this->post($url, $this->payload(['category' => '']))->assertSessionHasErrors('category');
+
+        $this->assertDatabaseMissing('events', ['tenant_id' => $tenant->id, 'name' => 'Rock in Jakarta']);
     }
 
     public function test_slug_is_unique_within_the_tenant(): void

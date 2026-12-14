@@ -43,4 +43,24 @@ final class CatalogStockService
 
         return $catalog;
     }
+
+    /**
+     * Hapus item (soft delete) dan catat di audit. Riwayat pesanan dan pergerakan stok tetap utuh;
+     * item hilang dari daftar EO, halaman publik, dan keranjang (jadi tidak bisa dipesan lagi).
+     */
+    public function delete(Catalog $catalog): void
+    {
+        DB::transaction(function () use ($catalog): void {
+            $locked = Catalog::query()->withoutGlobalScope('tenant')->lockForUpdate()->findOrFail($catalog->id);
+
+            $this->audit->record('catalog', $locked->id, 'delete', [
+                'name' => $locked->name,
+                'event_id' => $locked->event_id,
+                'base_price' => $locked->base_price,
+                'stock_qty' => $locked->stock_qty,
+            ], null, $locked->tenant_id);
+
+            $locked->delete();
+        });
+    }
 }

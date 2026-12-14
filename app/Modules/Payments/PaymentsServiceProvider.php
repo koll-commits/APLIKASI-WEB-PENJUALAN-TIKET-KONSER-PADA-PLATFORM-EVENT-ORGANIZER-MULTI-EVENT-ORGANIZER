@@ -3,6 +3,8 @@
 namespace App\Modules\Payments;
 
 use App\Modules\ModuleServiceProvider;
+use App\Modules\Payments\Contracts\PaymentGateway;
+use App\Modules\Payments\Gateways\FakeQrisGateway;
 
 /**
  * Modul: Payments (alias `payments`).
@@ -17,7 +19,10 @@ final class PaymentsServiceProvider extends ModuleServiceProvider
 {
     public function register(): void
     {
-        // Binding kontrak -> implementasi ditambahkan saat modul diimplementasikan.
+        // HANYA SATU provider di-bind pada satu waktu. Mengganti ke provider produksi cukup ubah binding ini.
+        $this->app->bind(PaymentGateway::class, fn (): FakeQrisGateway => new FakeQrisGateway(
+            unavailable: (bool) config('services.qris.fake_unavailable'),
+        ));
     }
 
     protected function moduleAlias(): string

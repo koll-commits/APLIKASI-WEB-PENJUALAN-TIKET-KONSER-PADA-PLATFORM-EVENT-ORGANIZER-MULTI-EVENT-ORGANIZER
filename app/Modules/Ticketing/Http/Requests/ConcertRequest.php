@@ -24,6 +24,8 @@ class ConcertRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:150'],
+            // Kategori bawaan Admin (Event::CATEGORIES): EO hanya memilih, tidak bisa menambah.
+            'category' => ['required', Rule::in(array_keys(Event::CATEGORIES))],
             'venue' => ['required', 'string', 'max:150'],
             'city' => ['required', 'string', 'max:80'],
             // Event baru harus di masa mendatang; saat mengubah, tanggal lama tidak dipaksa.
@@ -41,6 +43,7 @@ class ConcertRequest extends FormRequest
     {
         return [
             'name' => 'nama event',
+            'category' => 'kategori event',
             'venue' => 'lokasi/venue',
             'city' => 'kota',
             'starts_at' => 'waktu mulai',

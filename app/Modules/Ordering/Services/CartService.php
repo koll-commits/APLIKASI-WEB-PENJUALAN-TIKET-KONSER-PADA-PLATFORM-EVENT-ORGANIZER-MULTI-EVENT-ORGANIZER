@@ -10,6 +10,7 @@ use App\Models\ModifierOption;
 use App\Modules\Ordering\Data\CartLine;
 use App\Modules\Ordering\Data\CartView;
 use App\Modules\Ordering\Exceptions\CartException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Redis;
@@ -143,7 +144,7 @@ final class CartService
         $blocking = false;
 
         foreach ($items as $item) {
-            $line = $this->revalidateLine($session, $item, $catalogs->get($item['catalog_id']));
+            $line = $this->revalidateLine($session, $item, $catalogs->get($item['catalog_id']), $event);
             $lines[] = $line;
             $totalQuantity += $line->quantity;
 
@@ -184,7 +185,7 @@ final class CartService
     }
 
     /** @param array<string, mixed> $item */
-    private function revalidateLine(CustomerSession $session, array $item, ?Catalog $catalog): CartLine
+    private function revalidateLine(CustomerSession $session, array $item, ?Catalog $catalog, ?Event $event): CartLine
     {
         $quantity = (int) $item['quantity'];
         $issues = [];
@@ -192,8 +193,10 @@ final class CartService
 
         $tenantActive = $catalog !== null
             && $catalog->tenant !== null
-            && $catalog->tenant->event_id === $session->event_id
-            && $catalog->tenant->status === 'active';
+            && $catalog->tenant->status === 'active'
+            && ($catalog->tenant->event_id === $session->event_id
+                || ($event?->tenant_id !== null && $catalog->tenant->id === $event->tenant_id))
+            && ($catalog->event_id === null || $catalog->event_id === $session->event_id);
 
         if ($catalog === null || ! $tenantActive || ! $catalog->is_available) {
             $issues[] = 'catalog_unavailable';
@@ -265,9 +268,8 @@ final class CartService
             ->where('id', $catalogId)
             ->where('is_available', true)
             ->where('stock_qty', '>', 0)
-            ->whereHas('tenant', function ($q) use ($session): void {
-                $q->where('event_id', $session->event_id)->where('status', 'active');
-            })
+            ->where($this->catalogEventScope($session))
+            ->whereHas('tenant', fn (Builder $q) => $this->tenantEventScope($q, $session))
             ->first();
     }
 
@@ -276,10 +278,36 @@ final class CartService
         return Catalog::query()
             ->withoutGlobalScope('tenant')
             ->where('id', $catalogId)
-            ->whereHas('tenant', function ($q) use ($session): void {
-                $q->where('event_id', $session->event_id)->where('status', 'active');
-            })
+            ->where($this->catalogEventScope($session))
+            ->whereHas('tenant', fn (Builder $q) => $this->tenantEventScope($q, $session))
             ->exists();
+    }
+
+    /**
+     * Aturan yang sama dengan halaman publik (PublicCatalogQuery): EO aktif milik event ini,
+     * baik lewat tenants.event_id maupun lewat events.tenant_id (event buatan EO).
+     *
+     * @param  Builder<\App\Models\Tenant>  $query
+     */
+    private function tenantEventScope(Builder $query, CustomerSession $session): void
+    {
+        $eventTenantId = Event::query()->whereKey($session->event_id)->value('tenant_id');
+
+        $query->where('status', 'active')
+            ->where(function (Builder $t) use ($session, $eventTenantId): void {
+                $t->where('event_id', $session->event_id);
+                if ($eventTenantId !== null) {
+                    $t->orWhere('id', $eventTenantId);
+                }
+            });
+    }
+
+    /** Item yang sudah dipilihkan event hanya boleh dipesan di event itu; item lama (null) bebas. */
+    private function catalogEventScope(CustomerSession $session): \Closure
+    {
+        return function (Builder $c) use ($session): void {
+            $c->whereNull('event_id')->orWhere('event_id', $session->event_id);
+        };
     }
 
     /** @param Collection<int, ModifierOption> $options */

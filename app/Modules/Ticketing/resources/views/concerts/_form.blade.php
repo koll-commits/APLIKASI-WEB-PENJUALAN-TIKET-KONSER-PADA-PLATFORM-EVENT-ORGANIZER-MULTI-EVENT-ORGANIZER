@@ -10,6 +10,16 @@
     <fieldset class="space-y-4">
         <legend class="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-500">Informasi event</legend>
         <x-input name="name" label="Nama event / konser" value="{{ old('name', $c?->name) }}" required />
+        <div class="flex flex-col gap-1">
+            <label for="category" class="text-sm font-medium text-zinc-700 dark:text-zinc-200">Kategori event</label>
+            <select id="category" name="category" required class="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-600 dark:bg-zinc-800">
+                <option value="">Pilih kategori</option>
+                @foreach (\App\Models\Event::CATEGORIES as $key => $meta)
+                    <option value="{{ $key }}" @selected(old('category', $c?->category) === $key)>{{ $meta['label'] }}</option>
+                @endforeach
+            </select>
+            <p class="text-xs text-zinc-500">Pilihan ditetapkan Admin. Dipakai untuk menyaring event di Kelola Katalog.</p>
+        </div>
         <x-input name="venue" label="Lokasi / venue" value="{{ old('venue', $c?->venue) }}" required />
         <x-input name="city" label="Kota" value="{{ old('city', $c?->city) }}" required />
         <div class="flex flex-col gap-1">

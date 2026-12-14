@@ -2,6 +2,9 @@
     @php($rupiah = fn (int $n) => 'Rp'.number_format($n, 0, ',', '.'))
 
     <div class="mx-auto max-w-2xl space-y-6">
+        {{-- UC-07: layar pembayaran QRIS tampil paling atas selama pesanan menunggu pembayaran. --}}
+        <livewire:payments::order-payment :event-slug="request()->route('event')" />
+
         <div class="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
             <div class="flex items-center justify-between gap-3">
                 <div>
@@ -75,9 +78,5 @@
                 </div>
             </dl>
         </div>
-
-        <p class="text-center text-xs text-zinc-500">
-            Pembayaran (QRIS) akan tersedia pada tahap berikutnya (Modul 10).
-        </p>
     </div>
 </x-layouts.customer>

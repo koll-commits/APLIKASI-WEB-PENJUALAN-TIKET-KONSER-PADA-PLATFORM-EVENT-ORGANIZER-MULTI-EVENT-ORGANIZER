@@ -36,6 +36,7 @@ class EventDetailPosterTest extends TestCase
     {
         return array_merge([
             'name' => 'Rock in Jakarta',
+            'category' => 'musik',
             'venue' => 'Istora Senayan',
             'city' => 'Jakarta',
             'starts_at' => now()->addMonth()->format('Y-m-d\TH:i'),

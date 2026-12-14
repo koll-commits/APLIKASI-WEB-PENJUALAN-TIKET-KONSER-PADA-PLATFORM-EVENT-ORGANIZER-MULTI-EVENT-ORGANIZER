@@ -16,6 +16,7 @@
             <thead class="bg-zinc-100 text-xs uppercase tracking-wide text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                 <tr>
                     <th class="px-4 py-2">Event</th>
+                    <th class="px-4 py-2">Kategori</th>
                     <th class="px-4 py-2">Lokasi</th>
                     <th class="px-4 py-2">Jadwal</th>
                     <th class="px-4 py-2">Status</th>
@@ -26,6 +27,7 @@
                 @forelse ($concerts as $concert)
                     <tr @class(['border-t border-zinc-200 dark:border-zinc-800', 'text-zinc-400' => $concert->status === 'cancelled'])>
                         <td class="px-4 py-3 font-medium">{{ $concert->name }}</td>
+                        <td class="px-4 py-3">{{ \App\Models\Event::categoryLabel($concert->category) }}</td>
                         <td class="px-4 py-3">{{ $concert->venue }}, {{ $concert->city }}</td>
                         <td class="whitespace-nowrap px-4 py-3">{{ $concert->starts_at?->translatedFormat('j M Y, H:i') }}</td>
                         <td class="px-4 py-3">
@@ -48,7 +50,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td class="px-4 py-3" colspan="5"><x-empty-state title="Belum ada event" description="Buat event pertama Anda, lalu tambahkan jenis tiketnya." /></td></tr>
+                    <tr><td class="px-4 py-3" colspan="6"><x-empty-state title="Belum ada event" description="Buat event pertama Anda, lalu tambahkan jenis tiketnya." /></td></tr>
                 @endforelse
             </tbody>
         </table>

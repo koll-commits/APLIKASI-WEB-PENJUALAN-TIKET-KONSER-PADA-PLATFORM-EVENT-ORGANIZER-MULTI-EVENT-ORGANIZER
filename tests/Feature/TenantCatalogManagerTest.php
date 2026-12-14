@@ -186,4 +186,47 @@ class TenantCatalogManagerTest extends TestCase
             ->test('catalog::catalog-manager', ['tenantId' => $tenantB->id])
             ->assertForbidden();
     }
+
+    public function test_member_can_delete_an_item_and_it_leaves_every_list(): void
+    {
+        [$tenant, $user] = $this->tenantWithMember();
+        $event = $this->eventFor($tenant);
+        $category = CatalogCategory::factory()->create(['tenant_id' => $tenant->id]);
+        $item = Catalog::factory()->create([
+            'tenant_id' => $tenant->id, 'category_id' => $category->id, 'event_id' => $event->id, 'name' => 'Tiket Salah',
+        ]);
+
+        $component = Livewire::actingAs($user)
+            ->test('catalog::catalog-manager', ['tenantId' => $tenant->id])
+            ->call('restock', $item->id, 10) // membuat riwayat stok (FK RESTRICT) sebelum dihapus
+            ->call('deleteCatalog', $item->id)
+            ->assertHasNoErrors();
+
+        // Pesan status menyebut nama item, jadi cek daftar datanya, bukan teks halaman.
+        $this->assertTrue($component->instance()->catalogs->isEmpty());
+
+        $this->assertSoftDeleted('catalogs', ['id' => $item->id]);
+        $this->assertDatabaseHas('catalog_stock_movements', ['catalog_id' => $item->id]);
+        $this->assertDatabaseHas('audit_logs', ['entity' => 'catalog', 'entity_id' => (string) $item->id, 'action' => 'delete']);
+
+        $tenant->update(['status' => 'active']);
+        $query = app(\App\Modules\Catalog\Services\PublicCatalogQuery::class);
+        $this->assertFalse($query->forEvent($event)->contains('id', $item->id));
+    }
+
+    public function test_member_cannot_delete_another_tenants_item(): void
+    {
+        [$tenant, $user] = $this->tenantWithMember();
+        $otherTenant = Tenant::factory()->create(['event_id' => Event::factory()->create()->id]);
+        $otherCategory = CatalogCategory::factory()->create(['tenant_id' => $otherTenant->id]);
+        $foreign = Catalog::factory()->create(['tenant_id' => $otherTenant->id, 'category_id' => $otherCategory->id]);
+
+        // Scope tenant membuat id milik EO lain tidak ditemukan -> 404, dan datanya tidak berubah.
+        Livewire::actingAs($user)
+            ->test('catalog::catalog-manager', ['tenantId' => $tenant->id])
+            ->call('deleteCatalog', $foreign->id)
+            ->assertStatus(404);
+
+        $this->assertDatabaseHas('catalogs', ['id' => $foreign->id, 'deleted_at' => null]);
+    }
 }

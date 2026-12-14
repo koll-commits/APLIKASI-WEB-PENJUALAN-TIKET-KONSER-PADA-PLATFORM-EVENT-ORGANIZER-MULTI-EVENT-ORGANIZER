@@ -9,6 +9,7 @@ use App\Modules\Catalog\Services\CatalogStockService;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -154,6 +155,17 @@ new class extends Component
         unset($this->catalogs);
     }
 
+    public function deleteCatalog(int $catalogId): void
+    {
+        // Scope tenant membuat id milik EO lain tidak ditemukan (404); policy jadi lapisan kedua.
+        $catalog = Catalog::query()->findOrFail($catalogId);
+        Gate::authorize('delete', $catalog);
+
+        app(CatalogStockService::class)->delete($catalog);
+        unset($this->catalogs);
+        session()->flash('status', "Item {$catalog->name} dihapus.");
+    }
+
     public function restock(int $catalogId, int $delta): void
     {
         $catalog = Catalog::query()->findOrFail($catalogId);
@@ -286,7 +298,10 @@ new class extends Component
                                 <button type="button" wire:click="toggle({{ $item->id }})" class="me-2 text-sm underline">
                                     {{ $item->is_available ? 'Tandai Habis' : 'Aktifkan' }}
                                 </button>
-                                <button type="button" wire:click="restock({{ $item->id }}, 10)" class="text-sm underline">+10 Stok</button>
+                                <button type="button" wire:click="restock({{ $item->id }}, 10)" class="me-2 text-sm underline">+10 Stok</button>
+                                <button type="button" wire:click="deleteCatalog({{ $item->id }})"
+                                    wire:confirm="Hapus item {{ $item->name }}? Pesanan yang sudah ada tetap tersimpan, tetapi item ini tidak bisa dipesan lagi."
+                                    class="text-sm text-red-600 underline">Hapus</button>
                             </td>
                         </tr>
                     @empty

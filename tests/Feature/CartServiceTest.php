@@ -203,4 +203,57 @@ class CartServiceTest extends TestCase
         $this->expectException(CartException::class);
         $this->cart()->add($session, $catalog->id, 1, [$foreignOption->id]);
     }
+
+    public function test_adds_item_of_an_event_created_by_the_organizer(): void
+    {
+        // Event buatan EO: events.tenant_id terisi, sedangkan tenants.event_id menunjuk event platform.
+        $platformEvent = Event::factory()->create();
+        $tenant = Tenant::factory()->create(['event_id' => $platformEvent->id]);
+        $concert = Event::factory()->create(['tenant_id' => $tenant->id, 'status' => 'published']);
+        $catalog = Catalog::factory()->create([
+            'tenant_id' => $tenant->id,
+            'event_id' => $concert->id,
+            'base_price' => 100000,
+            'stock_qty' => 10,
+            'is_available' => true,
+        ]);
+        $session = $this->sessionFor($concert);
+
+        $this->cart()->add($session, $catalog->id, 2);
+
+        $view = $this->cart()->view($session);
+        $this->assertSame(2, $view->totalQuantity);
+        $this->assertFalse($view->hasBlockingIssues);
+    }
+
+    public function test_item_of_another_event_cannot_be_added(): void
+    {
+        $platformEvent = Event::factory()->create();
+        $tenant = Tenant::factory()->create(['event_id' => $platformEvent->id]);
+        $concertA = Event::factory()->create(['tenant_id' => $tenant->id, 'status' => 'published']);
+        $concertB = Event::factory()->create(['tenant_id' => $tenant->id, 'status' => 'published']);
+        $catalog = Catalog::factory()->create([
+            'tenant_id' => $tenant->id,
+            'event_id' => $concertA->id,
+            'stock_qty' => 10,
+            'is_available' => true,
+        ]);
+
+        $this->expectException(CartException::class);
+        $this->cart()->add($this->sessionFor($concertB), $catalog->id, 1);
+    }
+
+    public function test_deleted_item_blocks_the_cart_line(): void
+    {
+        [$event, $tenant, $catalog] = $this->eventWithCatalog();
+        $session = $this->sessionFor($event);
+        $this->cart()->add($session, $catalog->id, 1);
+
+        $catalog->delete(); // soft delete oleh EO
+
+        $view = $this->cart()->view($session);
+        $this->assertTrue($view->hasBlockingIssues);
+        $this->expectException(CartException::class);
+        $this->cart()->add($session, $catalog->id, 1);
+    }
 }
