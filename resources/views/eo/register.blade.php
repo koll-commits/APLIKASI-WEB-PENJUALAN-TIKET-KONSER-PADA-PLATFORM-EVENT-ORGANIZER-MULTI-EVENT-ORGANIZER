@@ -1,6 +1,6 @@
 <x-layouts::auth title="Daftar Organizer">
     @php
-        $inputClass = 'w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#0c3248] transition';
+        $inputClass = 'w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2557D6] transition';
         $selectedCategory = old('event_category');
     @endphp
 
@@ -106,9 +106,9 @@
                 <legend class="text-xs font-semibold text-zinc-700">Kategori event yang ingin kamu adakan</legend>
                 <div class="mt-2 flex flex-col gap-2">
                     @foreach ($categories as $key => $category)
-                        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 p-3 transition has-[:checked]:border-[#0c3248] has-[:checked]:bg-zinc-50">
+                        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 p-3 transition has-[:checked]:border-[#16388A] has-[:checked]:bg-[#2557D6]/5">
                             <input type="radio" name="event_category" value="{{ $key }}" @checked($selectedCategory === $key) required
-                                class="mt-1 text-[#0c3248] focus:ring-[#0c3248]" />
+                                class="mt-1 text-[#2557D6] focus:ring-[#2557D6]" />
                             <span>
                                 <span class="block text-sm font-semibold text-zinc-900">{{ $category['label'] }}</span>
                                 <span class="block text-xs text-zinc-500">{{ $category['description'] }}</span>
@@ -151,7 +151,7 @@
             <!-- Tombol Submit Navy -->
             <div class="flex justify-center mt-3">
                 <button type="submit" data-test="register-organizer-button"
-                    class="px-8 py-2.5 rounded-lg bg-[#0c3248] hover:bg-[#082232] text-white text-sm font-semibold transition duration-150 shadow cursor-pointer">
+                    class="px-8 py-2.5 rounded-lg bg-[#2557D6] hover:bg-[#16388A] text-white text-sm font-semibold transition duration-150 shadow cursor-pointer">
                     Daftar Sebagai Organizer
                 </button>
             </div>
@@ -159,7 +159,7 @@
             <!-- Link Kembali ke Login -->
             <p class="text-xs text-center text-zinc-500 mt-4">
                 Sudah punya akun?
-                <a href="{{ route('login', ['as' => 'organizer']) }}" class="text-[#0c3248] font-semibold hover:underline">
+                <a href="{{ route('login', ['as' => 'organizer']) }}" class="text-[#16388A] font-semibold hover:underline">
                     Masuk
                 </a>
             </p>

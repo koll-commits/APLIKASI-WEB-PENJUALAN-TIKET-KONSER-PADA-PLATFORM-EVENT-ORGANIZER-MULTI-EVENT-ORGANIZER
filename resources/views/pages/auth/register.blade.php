@@ -48,7 +48,7 @@
                     autofocus
                     autocomplete="name"
                     placeholder="Nama lengkap"
-                    class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#0c3248] transition"
+                    class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2557D6] transition"
                 />
                 @error('name')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
@@ -65,7 +65,7 @@
                         required
                         autocomplete="new-password"
                         placeholder="password"
-                        class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#0c3248] transition"
+                        class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2557D6] transition"
                     />
                     <button
                         type="button"
@@ -100,7 +100,7 @@
                         required
                         autocomplete="new-password"
                         placeholder="Re-password"
-                        class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#0c3248] transition"
+                        class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2557D6] transition"
                     />
                     <button
                         type="button"
@@ -133,7 +133,7 @@
                     required
                     autocomplete="email"
                     placeholder="Email"
-                    class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#0c3248] transition"
+                    class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2557D6] transition"
                 />
                 @error('email')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
@@ -145,7 +145,7 @@
                 <button
                     type="submit"
                     data-test="register-user-button"
-                    class="px-8 py-2.5 rounded-lg bg-[#0c3248] hover:bg-[#082232] text-white text-sm font-semibold transition duration-150 shadow"
+                    class="px-8 py-2.5 rounded-lg bg-[#2557D6] hover:bg-[#16388A] text-white text-sm font-semibold transition duration-150 shadow"
                 >
                     Daftar Sekarang
                 </button>
@@ -154,7 +154,7 @@
             <!-- Link Kembali ke Login -->
             <p class="text-xs text-center text-zinc-500 mt-4">
                 Sudah punya akun?
-                <a href="{{ route('login') }}" class="text-[#0c3248] font-semibold hover:underline">
+                <a href="{{ route('login') }}" class="text-[#16388A] font-semibold hover:underline">
                     Masuk
                 </a>
             </p>

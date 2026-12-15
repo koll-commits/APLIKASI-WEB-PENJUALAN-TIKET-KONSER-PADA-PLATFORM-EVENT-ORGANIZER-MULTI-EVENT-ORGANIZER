@@ -33,7 +33,7 @@ class ConcertRequest extends FormRequest
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'description' => ['nullable', 'string', 'max:5000'],
             'status' => ['required', Rule::in(array_keys(Event::STATUSES))],
-            'poster' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'poster' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'remove_poster' => ['nullable', 'boolean'],
         ];
     }

@@ -144,14 +144,14 @@ new class extends Component
 ?>
 
 @php($order = $this->order)
-<section class="rounded-2xl border-2 border-zinc-900 dark:border-zinc-100" aria-label="Pembayaran" data-test="payment"
+<section class="rounded-2xl border border-zinc-200/80 bg-white text-zinc-900 shadow-xs" aria-label="Pembayaran" data-test="payment"
     @if ($order?->isAwaitingPayment()) wire:poll.3s @endif>
     @if (! $order)
         <div class="p-4"><x-empty-state title="Pesanan tidak ditemukan" /></div>
     @else
         @php($payment = $order->payment)
         @php($attempt = $payment?->latestAttempt)
-        <div class="flex items-baseline justify-between border-b-2 border-zinc-900 p-4 dark:border-zinc-100">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 p-4 sm:p-5">
             <h2 class="text-xl font-extrabold">Pembayaran QRIS</h2>
             <span class="text-sm font-semibold text-zinc-500">#{{ $order->order_number }}</span>
         </div>
@@ -183,7 +183,7 @@ new class extends Component
 
                 @if ($this->qrSvg && $attempt)
                     @php($total = max(1, (int) config('services.qris.expiry_seconds', 900)))
-                    <div class="rounded-xl border-2 border-zinc-900 p-4 dark:border-zinc-100"
+                    <div class="rounded-xl border border-zinc-200 bg-[#F4F7FE]/60 p-4"
                         x-data="{
                             left: {{ max(0, (int) now()->diffInSeconds($attempt->expires_at, false)) }},
                             total: {{ $total }},
@@ -199,12 +199,12 @@ new class extends Component
                             aria-label="Kode QRIS nominal Rp{{ number_format($payment?->amount ?? 0, 0, ',', '.') }}">{!! $this->qrSvg !!}</div>
                         <div class="flex items-baseline justify-between border-t border-zinc-300 pt-2 text-sm dark:border-zinc-700">
                             <span>Berlaku hingga</span>
-                            <span class="text-xl font-extrabold text-red-600" x-text="label" data-test="countdown">
+                            <span class="text-xl font-extrabold text-[#16388A] dark:text-blue-400" x-text="label" data-test="countdown">
                                 {{ $attempt->expires_at?->setTimezone((string) config('app.display_timezone', 'Asia/Jakarta'))->format('H.i') }}
                             </span>
                         </div>
-                        <div class="mt-2 h-1.5 bg-zinc-200 dark:bg-zinc-700">
-                            <div class="h-1.5 bg-red-600 transition-all" :style="`width: ${Math.min(100, left / total * 100)}%`"></div>
+                        <div class="mt-2 h-1.5 bg-zinc-200">
+                            <div class="h-1.5 bg-[#2557D6] transition-all" :style="`width: ${Math.min(100, left / total * 100)}%`"></div>
                         </div>
                         <details class="mt-2 text-xs text-zinc-500">
                             <summary class="cursor-pointer">Referensi {{ $payment?->payment_reference }}</summary>
@@ -213,7 +213,7 @@ new class extends Component
                     </div>
 
                     <p class="flex items-center justify-center gap-2 font-semibold" role="status">
-                        <span class="size-2.5 animate-pulse rounded-full bg-red-600"></span> Menunggu pembayaran…
+                        <span class="size-2.5 animate-pulse rounded-full bg-[#2557D6]"></span> Menunggu pembayaran…
                     </p>
                     <ol class="list-decimal space-y-1 ps-5 text-xs text-zinc-600 dark:text-zinc-400">
                         <li>Buka aplikasi pembayaran (GoPay, OVO, DANA, BCA, dll.)</li>
@@ -232,19 +232,19 @@ new class extends Component
                         <p class="font-bold">QRIS kedaluwarsa sebelum dibayar.</p>
                         <p class="mt-1 text-sm text-zinc-500">Transaksi QRIS dibatalkan; pesanan tetap menunggu pembayaran.</p>
                         <button type="button" wire:click="regenerate" wire:loading.attr="disabled" data-test="regenerate"
-                            class="mt-3 min-h-11 w-full rounded-xl bg-red-600 font-bold text-white disabled:opacity-50">
+                            class="mt-3 min-h-11 w-full rounded-xl bg-[#2557D6] font-bold text-white transition hover:bg-[#16388A] disabled:opacity-50">
                             Buat QRIS baru
                         </button>
                     </div>
                 @else
                     <button type="button" wire:click="initiate" wire:loading.attr="disabled" data-test="retry-payment"
-                        class="min-h-11 w-full rounded-xl bg-red-600 font-bold text-white disabled:opacity-50">
+                        class="min-h-11 w-full rounded-xl bg-[#2557D6] font-bold text-white transition hover:bg-[#16388A] disabled:opacity-50">
                         {{ $payment ? 'Coba lagi' : 'Bayar dengan QRIS' }}
                     </button>
                 @endif
 
                 <button type="button" wire:click="cancel" wire:confirm="Batalkan pesanan ini?" data-test="cancel-order"
-                    class="min-h-11 w-full rounded-xl border-2 border-zinc-900 font-bold dark:border-zinc-100">
+                    class="min-h-11 w-full rounded-xl border border-zinc-300 bg-white font-bold text-zinc-800 transition hover:bg-zinc-50">
                     Batalkan pesanan
                 </button>
             @endif

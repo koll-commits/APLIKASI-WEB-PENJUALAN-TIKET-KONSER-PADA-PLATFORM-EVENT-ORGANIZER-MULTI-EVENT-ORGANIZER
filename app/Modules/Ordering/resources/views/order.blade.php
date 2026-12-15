@@ -5,7 +5,7 @@
         {{-- UC-07: layar pembayaran QRIS tampil paling atas selama pesanan menunggu pembayaran. --}}
         <livewire:payments::order-payment :event-slug="request()->route('event')" />
 
-        <div class="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+        <div class="rounded-2xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xs sm:p-5">
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <p class="text-xs text-zinc-500">Nomor Pesanan</p>
@@ -28,7 +28,7 @@
         </div>
 
         @foreach ($order->tenantOrders as $tenantOrder)
-            <div wire:key="to-{{ $tenantOrder->id }}" class="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+            <div wire:key="to-{{ $tenantOrder->id }}" class="rounded-2xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xs sm:p-5">
                 <div class="mb-2 flex items-center justify-between">
                     <h2 class="font-semibold">{{ $tenantOrder->tenant->display_name }}</h2>
                     @if ($tenantOrder->status === 'scheduled')
@@ -38,7 +38,7 @@
                     @endif
                 </div>
 
-                <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
+                <ul class="divide-y divide-zinc-200">
                     @foreach ($tenantOrder->items as $item)
                         <li class="flex items-start justify-between gap-3 py-2">
                             <div class="min-w-0">
@@ -58,7 +58,7 @@
             </div>
         @endforeach
 
-        <div class="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+        <div class="rounded-2xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xs sm:p-5">
             <dl class="space-y-1 text-sm">
                 <div class="flex justify-between">
                     <dt class="text-zinc-500">Subtotal</dt>
@@ -72,7 +72,7 @@
                     <dt class="text-zinc-500">Biaya layanan</dt>
                     <dd>{{ $rupiah($order->service_fee_amount) }}</dd>
                 </div>
-                <div class="mt-2 flex justify-between border-t border-zinc-200 pt-2 text-base font-bold dark:border-zinc-800">
+                <div class="mt-2 flex justify-between border-t border-zinc-200 pt-2 text-base font-bold">
                     <dt>Total</dt>
                     <dd>{{ $rupiah($order->grand_total_amount) }}</dd>
                 </div>

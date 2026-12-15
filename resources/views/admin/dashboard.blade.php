@@ -1,7 +1,7 @@
 <x-layouts.admin title="Ringkasan">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl font-semibold">Dashboard Pengelola</h1>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.registrations.index') }}">
                 <x-button variant="secondary">Notifikasi Pendaftaran ({{ $stats['pending_registrations'] }})</x-button>
             </a>

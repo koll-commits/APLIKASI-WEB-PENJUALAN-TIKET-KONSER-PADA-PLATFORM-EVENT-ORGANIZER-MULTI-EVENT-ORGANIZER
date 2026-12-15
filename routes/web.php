@@ -13,10 +13,30 @@ Route::get('/', function () {
         ->whereIn('status', ['active', 'published'])
         ->with(['tenant:id,display_name,slug'])
         ->latest('id')
+        ->limit(3)
         ->get();
 
     return view('welcome', compact('events'));
 })->name('home');
+
+Route::get('/events', function (Request $request) {
+    $search = trim((string) $request->query('q', ''));
+
+    $events = Event::query()
+        ->whereIn('status', ['active', 'published'])
+        ->when($search !== '', function ($query) use ($search): void {
+            $query->where(function ($q) use ($search): void {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('city', 'like', "%{$search}%")
+                    ->orWhere('venue', 'like', "%{$search}%");
+            });
+        })
+        ->with(['tenant:id,display_name,slug'])
+        ->latest('id')
+        ->get();
+
+    return view('events.index', compact('events', 'search'));
+})->name('events.index');
 
 Route::get('/eo/register', [EoRegistrationController::class, 'create'])->name('eo.register');
 Route::post('/eo/register', [EoRegistrationController::class, 'store'])->name('eo.register.store');

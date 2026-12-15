@@ -8,8 +8,8 @@
     <header class="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div class="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <span class="flex size-9 items-center justify-center rounded-lg bg-red-600 text-lg font-bold text-white">ST</span>
-                <span class="text-xl font-bold tracking-tight">Stage<span class="text-red-600">Tix</span></span>
+                <span class="flex size-9 items-center justify-center rounded-lg bg-[#16388A] text-lg font-bold text-white">ST</span>
+                <span class="text-xl font-bold tracking-tight">Stage<span class="text-[#2557D6]">Tix</span></span>
             </a>
             <div class="flex items-center gap-3 text-sm">
                 <a href="{{ route('home') }}" class="text-zinc-600 hover:underline dark:text-zinc-400">Katalog Publik</a>
@@ -29,7 +29,7 @@
             </div>
             @if ($activeTenant)
                 <a href="{{ route('tenant.catalog-manager', ['tenant' => $activeTenant->slug]) }}"
-                   class="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
+                   class="rounded-xl bg-[#2557D6] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#16388A]">
                     Buka Dashboard EO ({{ $activeTenant->display_name }}) →
                 </a>
             @else

@@ -122,7 +122,7 @@ new class extends Component
                         <legend class="mb-2 flex w-full items-center justify-between">
                             <span class="text-sm font-extrabold uppercase tracking-wide">{{ $group->name }}</span>
                             @if ($group->min_select > 0)
-                                <span class="rounded bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">WAJIB · PILIH {{ $group->min_select === $group->max_select ? $group->min_select : $group->min_select.'–'.$group->max_select }}</span>
+                                <span class="rounded bg-[#16388A] px-2 py-0.5 text-[11px] font-bold text-white">WAJIB · PILIH {{ $group->min_select === $group->max_select ? $group->min_select : $group->min_select.'–'.$group->max_select }}</span>
                             @else
                                 <span class="text-xs text-zinc-500">opsional, maks {{ $group->max_select }}</span>
                             @endif
@@ -135,9 +135,9 @@ new class extends Component
                                     'cursor-not-allowed border-zinc-200 text-zinc-400 dark:border-zinc-700' => ! $option->is_available,
                                 ])>
                                     @if ($group->max_select === 1)
-                                        <input type="radio" wire:model.live="single.{{ $group->id }}" value="{{ $option->id }}" @disabled(! $option->is_available) class="size-5 accent-red-600">
+                                        <input type="radio" wire:model.live="single.{{ $group->id }}" value="{{ $option->id }}" @disabled(! $option->is_available) class="size-5 accent-[#2557D6]">
                                     @else
-                                        <input type="checkbox" wire:model.live="multi.{{ $group->id }}" value="{{ $option->id }}" @disabled(! $option->is_available) class="size-5 accent-red-600">
+                                        <input type="checkbox" wire:model.live="multi.{{ $group->id }}" value="{{ $option->id }}" @disabled(! $option->is_available) class="size-5 accent-[#2557D6]">
                                     @endif
                                     <span class="flex-1 font-semibold">{{ $option->name }}</span>
                                     @if ($option->is_available)
@@ -171,7 +171,7 @@ new class extends Component
                     <span class="flex min-w-11 items-center justify-center border-x-2 border-zinc-900 font-bold dark:border-zinc-100">{{ $quantity }}</span>
                     <button type="button" wire:click="increment" class="min-h-11 min-w-11 text-xl font-bold" aria-label="Tambah jumlah">+</button>
                 </div>
-                <button type="button" wire:click="confirm" class="flex min-h-11 flex-1 items-center justify-between bg-red-600 px-4 font-bold text-white">
+                <button type="button" wire:click="confirm" class="flex min-h-11 flex-1 items-center justify-between rounded-lg bg-[#2557D6] px-4 font-bold text-white transition hover:bg-[#16388A]">
                     <span>Tambah</span>
                     <span>Rp{{ number_format($this->unitPrice * $quantity, 0, ',', '.') }}</span>
                 </button>

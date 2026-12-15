@@ -54,7 +54,7 @@
         <div class="flex flex-col gap-1">
             <input id="poster" name="poster" type="file" accept="image/jpeg,image/png,image/webp"
                 class="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-zinc-200 dark:text-zinc-300 dark:file:bg-zinc-800">
-            <p class="text-xs text-zinc-500">Opsional. JPG, PNG, atau WebP, maksimal 2 MB. Rasio 16:9 atau 4:3 paling pas.</p>
+            <p class="text-xs text-zinc-500">Opsional. JPG, PNG, atau WebP, maksimal 10 MB. Rasio 16:9 atau 4:3 paling pas.</p>
         </div>
     </fieldset>
     <div class="flex gap-2 md:col-span-2">

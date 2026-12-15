@@ -5,7 +5,7 @@
     @if ($errors->any())
         <div class="mb-4 rounded-lg bg-red-100 px-4 py-2 text-sm text-red-800 dark:bg-red-900/40 dark:text-red-300">{{ $errors->first() }}</div>
     @endif
-    <div class="mb-4 flex items-center justify-between">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl font-semibold">Event Saya</h1>
         @can('create', \App\Models\Event::class)
             <a href="{{ route('tenant.concerts.create', ['tenant' => $tenant->slug]) }}"><x-button>+ Tambah event</x-button></a>

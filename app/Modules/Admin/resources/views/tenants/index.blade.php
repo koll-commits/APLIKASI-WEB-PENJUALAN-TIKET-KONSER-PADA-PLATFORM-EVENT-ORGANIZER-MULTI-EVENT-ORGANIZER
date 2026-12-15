@@ -2,7 +2,7 @@
     @if (session('status'))
         <div class="mb-4 rounded-lg bg-green-100 px-4 py-2 text-sm text-green-800 dark:bg-green-900/40 dark:text-green-300">{{ session('status') }}</div>
     @endif
-    <div class="mb-4 flex items-center justify-between">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl font-semibold">Tenant &amp; Skema Komisi — {{ $event->name }}</h1>
         <a href="{{ route('admin.tenants.create') }}"><x-button>+ Daftarkan tenant</x-button></a>
     </div>

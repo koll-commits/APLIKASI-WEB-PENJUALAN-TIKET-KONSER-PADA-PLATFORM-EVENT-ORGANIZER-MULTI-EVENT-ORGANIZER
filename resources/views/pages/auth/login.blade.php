@@ -54,7 +54,7 @@
                     autofocus
                     autocomplete="email"
                     placeholder="Email"
-                    class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#0c3248] transition"
+                    class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2557D6] transition"
                 />
                 @error('email')
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
@@ -71,7 +71,7 @@
                         required
                         autocomplete="current-password"
                         placeholder="Kata sandi"
-                        class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#0c3248] transition"
+                        class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#2557D6] transition"
                     />
                     <button
                         type="button"
@@ -99,7 +99,7 @@
             <!-- Remember Me & Lupa Sandi -->
             <div class="flex items-center justify-between text-xs text-zinc-600 pt-1">
                 <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="remember" class="rounded border-zinc-300 text-[#0c3248] focus:ring-[#0c3248]">
+                    <input type="checkbox" name="remember" class="rounded border-zinc-300 text-[#2557D6] focus:ring-[#2557D6]">
                     <span>Ingat saya</span>
                 </label>
 
@@ -120,7 +120,7 @@
                 <button
                     type="submit"
                     data-test="login-button"
-                    class="px-8 py-2.5 rounded-lg bg-[#0c3248] hover:bg-[#082232] text-white text-sm font-semibold transition duration-150 shadow cursor-pointer"
+                    class="px-8 py-2.5 rounded-lg bg-[#2557D6] hover:bg-[#16388A] text-white text-sm font-semibold transition duration-150 shadow cursor-pointer"
                 >
                     Masuk Sekarang
                 </button>
@@ -130,7 +130,7 @@
             @if (Route::has('register'))
                 <p class="text-xs text-center text-zinc-500 mt-4">
                     Belum punya akun?
-                    <a href="{{ $asOrganizer ? route('eo.register') : route('register') }}" class="text-[#0c3248] font-semibold hover:underline">
+                    <a href="{{ $asOrganizer ? route('eo.register') : route('register') }}" class="text-[#16388A] font-semibold hover:underline">
                         {{ $asOrganizer ? 'Daftar sebagai Organizer' : 'Daftar' }}
                     </a>
                 </p>

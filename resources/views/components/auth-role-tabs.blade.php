@@ -2,7 +2,7 @@
 
 @php
     $base = 'flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold transition';
-    $on = 'border-[#0c3248] bg-zinc-100 text-[#0c3248]';
+    $on = 'border-[#16388A] bg-[#2557D6]/10 text-[#16388A]';
     $off = 'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50';
 @endphp
 

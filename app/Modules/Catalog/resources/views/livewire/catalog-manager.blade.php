@@ -241,18 +241,18 @@ new class extends Component
 
     {{-- Tabel Daftar Item & Stok --}}
     <section>
-        <div class="flex flex-wrap items-end justify-between gap-2">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <h2 class="font-semibold text-lg">Daftar Item & Stok</h2>
-            <div class="flex flex-wrap gap-2">
+            <div class="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
                 <input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari item…"
-                    class="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-600 dark:bg-zinc-800" />
-                <select wire:model.live="filterEvent" class="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-600 dark:bg-zinc-800">
+                    class="min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm sm:w-auto dark:border-zinc-600 dark:bg-zinc-800" />
+                <select wire:model.live="filterEvent" class="min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm sm:w-auto dark:border-zinc-600 dark:bg-zinc-800">
                     <option value="">Event: Semua</option>
                     @foreach ($this->events as $event)
                         <option value="{{ $event->id }}" wire:key="fev-{{ $event->id }}">{{ $event->name }}</option>
                     @endforeach
                 </select>
-                <select wire:model.live="filterTicketCategory" class="min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-600 dark:bg-zinc-800">
+                <select wire:model.live="filterTicketCategory" class="min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm sm:w-auto dark:border-zinc-600 dark:bg-zinc-800">
                     <option value="">Tiket: Semua</option>
                     @foreach (\App\Models\Catalog::TICKET_CATEGORIES as $key => $label)
                         <option value="{{ $key }}" wire:key="ftc-{{ $key }}">{{ $label }}</option>
@@ -294,7 +294,7 @@ new class extends Component
                                     {{ $item->is_available ? 'Tersedia' : 'Habis' }}
                                 </x-status-badge>
                             </td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="whitespace-nowrap px-4 py-3 text-right">
                                 <button type="button" wire:click="toggle({{ $item->id }})" class="me-2 text-sm underline">
                                     {{ $item->is_available ? 'Tandai Habis' : 'Aktifkan' }}
                                 </button>

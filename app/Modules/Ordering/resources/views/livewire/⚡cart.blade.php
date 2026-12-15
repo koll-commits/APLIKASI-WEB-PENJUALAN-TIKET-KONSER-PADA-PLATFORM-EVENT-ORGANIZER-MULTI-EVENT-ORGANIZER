@@ -139,13 +139,13 @@ new class extends Component
 };
 ?>
 
-<div class="rounded-2xl bg-[#F4F7FE] p-5 dark:bg-zinc-900" aria-label="Rincian Pesanan">
+<div class="rounded-2xl bg-[#F4F7FE] p-5" aria-label="Rincian Pesanan">
     <div class="mb-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
             <svg class="size-5 shrink-0 text-[#2557D6]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M7.5 6v.75H5.513c-.96 0-1.764.724-1.865 1.679l-1.263 12A1.875 1.875 0 0 0 4.25 22.5h15.5a1.875 1.875 0 0 0 1.865-2.071l-1.263-12a1.875 1.875 0 0 0-1.865-1.679H16.5V6a4.5 4.5 0 1 0-9 0ZM12 3a3 3 0 0 0-3 3v.75h6V6a3 3 0 0 0-3-3Zm-3 8.25a3 3 0 1 0 6 0v-.75a.75.75 0 0 1 1.5 0v.75a4.5 4.5 0 1 1-9 0v-.75a.75.75 0 0 1 1.5 0v.75Z" clip-rule="evenodd" />
             </svg>
-            <h2 class="text-base font-bold text-zinc-900 dark:text-zinc-100">Rincian Pesanan</h2>
+            <h2 class="text-base font-bold text-zinc-900">Rincian Pesanan</h2>
         </div>
         @if ($this->seatLabel)
             <span class="text-xs font-medium text-zinc-500">{{ $this->seatLabel }}</span>
@@ -160,7 +160,7 @@ new class extends Component
         <div class="mb-4 rounded-xl bg-red-100 px-3 py-2 text-sm font-medium text-red-800 dark:bg-red-900/40 dark:text-red-300" role="alert">{{ $message }}</div>
     @enderror
 
-    <div class="rounded-2xl bg-white p-4 shadow-xs dark:bg-zinc-800/80">
+    <div class="rounded-2xl bg-white p-4 shadow-xs">
         @if (! $this->cart)
             <x-empty-state title="Belum ada sesi" description="Pindai QR atau mulai sesi untuk memesan." />
         @elseif ($this->cart->isEmpty())
@@ -181,7 +181,7 @@ new class extends Component
                         @foreach ($group['lines'] as $line)
                             <div wire:key="line-{{ $line->lineKey }}" @class(['space-y-1', 'opacity-60' => ! $line->available])>
                                 <div class="flex items-start justify-between gap-2">
-                                    <p class="font-semibold text-zinc-900 dark:text-zinc-100">{{ $line->name }}</p>
+                                    <p class="font-semibold text-zinc-900">{{ $line->name }}</p>
                                     <button type="button" wire:click="remove('{{ $line->lineKey }}')" class="text-xs text-zinc-400 hover:text-red-600" aria-label="Hapus">✕</button>
                                 </div>
 
@@ -195,12 +195,12 @@ new class extends Component
                                 <div class="flex items-center justify-between text-sm">
                                     <div class="flex items-center gap-2 text-zinc-500">
                                         <span>x{{ $line->quantity }}</span>
-                                        <div class="inline-flex items-center rounded-md border border-zinc-200 dark:border-zinc-700">
-                                            <button type="button" wire:click="decrement('{{ $line->lineKey }}')" class="px-1.5 py-0.5 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-700" aria-label="Kurangi">−</button>
-                                            <button type="button" wire:click="increment('{{ $line->lineKey }}')" class="px-1.5 py-0.5 text-xs font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-700" aria-label="Tambah">+</button>
+                                        <div class="inline-flex items-center rounded-md border border-zinc-200 bg-white text-zinc-900">
+                                            <button type="button" wire:click="decrement('{{ $line->lineKey }}')" class="px-1.5 py-0.5 text-xs font-semibold hover:bg-zinc-100" aria-label="Kurangi">−</button>
+                                            <button type="button" wire:click="increment('{{ $line->lineKey }}')" class="px-1.5 py-0.5 text-xs font-semibold hover:bg-zinc-100" aria-label="Tambah">+</button>
                                         </div>
                                     </div>
-                                    <span class="font-semibold text-zinc-900 dark:text-zinc-100">Rp{{ number_format($line->lineTotal, 0, ',', '.') }}</span>
+                                    <span class="font-semibold text-zinc-900">Rp{{ number_format($line->lineTotal, 0, ',', '.') }}</span>
                                 </div>
 
                                 @if (! $line->available)
@@ -218,29 +218,29 @@ new class extends Component
                 @endforeach
             </div>
 
-            <dl class="mt-4 space-y-2.5 border-t border-zinc-100 pt-3 text-sm dark:border-zinc-700" data-test="cart-summary">
+            <dl class="mt-4 space-y-2.5 border-t border-zinc-100 pt-3 text-sm" data-test="cart-summary">
                 <div class="flex items-center justify-between">
                     <dt class="text-zinc-500">
                         Subtotal{{ count($this->cart->tenantGroups()) > 1 ? ' ('.count($this->cart->tenantGroups()).' tenant)' : '' }}
                     </dt>
-                    <dd class="font-semibold text-zinc-900 dark:text-zinc-100">Rp{{ number_format($this->cart->subtotal, 0, ',', '.') }}</dd>
+                    <dd class="font-semibold text-zinc-900">Rp{{ number_format($this->cart->subtotal, 0, ',', '.') }}</dd>
                 </div>
 
                 @if ($this->cart->taxAmount > 0)
                     <div class="flex items-center justify-between">
                         <dt class="text-zinc-500">Pajak</dt>
-                        <dd class="font-semibold text-zinc-900 dark:text-zinc-100">Rp{{ number_format($this->cart->taxAmount, 0, ',', '.') }}</dd>
+                        <dd class="font-semibold text-zinc-900">Rp{{ number_format($this->cart->taxAmount, 0, ',', '.') }}</dd>
                     </div>
                 @endif
 
                 @if ($this->cart->serviceFeeAmount > 0)
                     <div class="flex items-center justify-between">
                         <dt class="text-zinc-500">Biaya layanan</dt>
-                        <dd class="font-semibold text-zinc-900 dark:text-zinc-100">Rp{{ number_format($this->cart->serviceFeeAmount, 0, ',', '.') }}</dd>
+                        <dd class="font-semibold text-zinc-900">Rp{{ number_format($this->cart->serviceFeeAmount, 0, ',', '.') }}</dd>
                     </div>
                 @endif
 
-                <div class="flex items-center justify-between border-t border-zinc-100 pt-3 text-base font-bold text-zinc-900 dark:border-zinc-700 dark:text-zinc-100">
+                <div class="flex items-center justify-between border-t border-zinc-100 pt-3 text-base font-bold text-zinc-900">
                     <dt>Total {{ $this->cart->totalQuantity }} Item</dt>
                     <dd>Rp{{ number_format($this->cart->grandTotal(), 0, ',', '.') }}</dd>
                 </div>

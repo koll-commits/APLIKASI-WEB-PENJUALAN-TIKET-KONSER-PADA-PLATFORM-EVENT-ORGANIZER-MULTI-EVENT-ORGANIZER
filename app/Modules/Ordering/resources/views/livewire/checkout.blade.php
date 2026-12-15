@@ -226,29 +226,29 @@ new class extends Component
 
 @php($rupiah = fn (int $n) => 'Rp'.number_format($n, 0, ',', '.'))
 @php($tz = (string) config('app.display_timezone', 'Asia/Jakarta'))
-<div aria-label="Checkout" class="-m-4">
-    <div class="flex items-baseline justify-between border-b-2 border-zinc-900 p-4 dark:border-zinc-100">
-        <h2 class="text-2xl font-extrabold">{{ $serviceMode === 'pickup' ? 'Penukaran Terjadwal' : 'Checkout Tiket' }}</h2>
+<div aria-label="Checkout" class="rounded-2xl border border-zinc-200/80 bg-white text-zinc-900 shadow-xs">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200 p-4 sm:p-6">
+        <h2 class="text-xl font-extrabold text-zinc-900 sm:text-2xl">{{ $serviceMode === 'pickup' ? 'Penukaran Terjadwal' : 'Checkout Tiket' }}</h2>
         @if ($serviceMode === 'pickup')
-            <span class="text-sm font-extrabold uppercase text-red-600">Pre-Order</span>
+            <span class="rounded-full bg-[#2557D6]/10 px-3 py-1 text-xs font-bold uppercase text-[#16388A]">Pre-Order</span>
         @elseif ($this->cart)
             <span class="text-sm font-semibold text-zinc-500">{{ $this->cart->totalQuantity }} tiket · {{ count($this->cart->tenantGroups()) }} EO</span>
         @endif
     </div>
 
     @if ($this->cart && ! $this->cart->isEmpty())
-        <div class="space-y-5 p-4">
+        <div class="space-y-6 p-4 sm:p-6">
             <section>
-                <h3 class="mb-2 text-sm font-extrabold uppercase tracking-widest">Mode Pengambilan</h3>
-                <div class="grid grid-cols-2 border-2 border-zinc-900 dark:border-zinc-100" role="radiogroup">
+                <h3 class="mb-2.5 text-xs font-extrabold uppercase tracking-widest text-zinc-500">Mode Pengambilan</h3>
+                <div class="grid grid-cols-1 divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-300 sm:grid-cols-2 sm:divide-x sm:divide-y-0" role="radiogroup">
                     <button type="button" wire:click="chooseMode('dine_in')" role="radio" aria-checked="{{ $serviceMode === 'dine_in' ? 'true' : 'false' }}" data-test="mode-dine-in"
-                        @class(['p-3 text-left', 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' => $serviceMode === 'dine_in'])>
+                        @class(['p-3.5 text-left transition', 'bg-[#16388A] text-white' => $serviceMode === 'dine_in', 'bg-white text-zinc-900 hover:bg-zinc-50' => $serviceMode !== 'dine_in'])>
                         <span class="block font-bold">Langsung / E-Ticket</span>
                         <span class="block text-xs opacity-80">{{ $this->seatLabel ? 'Zona: '.$this->seatLabel : 'Tiket aktif segera' }}</span>
                     </button>
                     <button type="button" wire:click="chooseMode('pickup')" role="radio" aria-checked="{{ $serviceMode === 'pickup' ? 'true' : 'false' }}" data-test="mode-pickup"
                         @disabled(! $this->preOrderAvailable)
-                        @class(['p-3 text-left disabled:cursor-not-allowed disabled:opacity-50', 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' => $serviceMode === 'pickup'])>
+                        @class(['p-3.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50', 'bg-[#16388A] text-white' => $serviceMode === 'pickup', 'bg-white text-zinc-900 hover:bg-zinc-50' => $serviceMode !== 'pickup'])>
                         <span class="block font-bold">Penukaran Terjadwal</span>
                         <span class="block text-xs opacity-80">{{ $this->preOrderAvailable ? 'Jadwalkan waktu ambil' : 'Belum didukung semua EO' }}</span>
                     </button>
@@ -257,30 +257,30 @@ new class extends Component
 
             @if ($serviceMode === 'pickup')
                 <section data-test="pre-order">
-                    <h3 class="mb-2 text-sm font-extrabold uppercase tracking-widest">Hari Pengambilan / Penukaran</h3>
+                    <h3 class="mb-2 text-xs font-extrabold uppercase tracking-widest text-zinc-500">Hari Pengambilan / Penukaran</h3>
                     <div class="flex flex-wrap gap-2">
                         @forelse ($this->days as $day)
                             <button type="button" wire:key="day-{{ $day['date'] }}" wire:click="chooseDay('{{ $day['date'] }}')"
-                                @class(['border-2 border-zinc-900 px-3 py-2 text-sm font-bold dark:border-zinc-100', 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' => $pickupDate === $day['date']])>{{ $day['label'] }}</button>
+                                @class(['rounded-xl border px-3.5 py-2 text-sm font-bold transition', 'border-[#16388A] bg-[#16388A] text-white' => $pickupDate === $day['date'], 'border-zinc-300 bg-white text-zinc-900 hover:border-[#2557D6]' => $pickupDate !== $day['date']])>{{ $day['label'] }}</button>
                         @empty
                             <p class="text-sm text-zinc-500">Belum ada slot penukaran yang tersedia.</p>
                         @endforelse
                     </div>
 
-                    <div class="mb-2 mt-4 flex items-baseline justify-between">
-                        <h3 class="text-sm font-extrabold uppercase tracking-widest">Slot Waktu Ambil</h3>
+                    <div class="mb-2 mt-4 flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 class="text-xs font-extrabold uppercase tracking-widest text-zinc-500">Slot Waktu Ambil</h3>
                         <span class="text-xs text-zinc-500">min. 15 mnt dari sekarang</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2" data-test="slots">
+                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4" data-test="slots">
                         @foreach ($this->pickupSlots as $slot)
                             @php($iso = $slot['time']->toIso8601String())
                             <button type="button" wire:key="slot-{{ $iso }}" wire:click="chooseSlot('{{ $iso }}')" @disabled($slot['state'] !== 'available')
                                 @class([
-                                    'min-h-11 border-2 text-sm font-bold',
-                                    'border-zinc-300 text-zinc-400 line-through' => $slot['state'] === 'past',
-                                    'border-zinc-300 text-zinc-400' => $slot['state'] === 'full',
-                                    'border-red-600 bg-red-600 text-white' => $slot['state'] === 'available' && $pickupSlot === $iso,
-                                    'border-zinc-900 dark:border-zinc-100' => $slot['state'] === 'available' && $pickupSlot !== $iso,
+                                    'min-h-11 rounded-xl border text-sm font-bold transition',
+                                    'border-zinc-200 bg-zinc-50 text-zinc-400 line-through' => $slot['state'] === 'past',
+                                    'border-zinc-200 bg-zinc-50 text-zinc-400' => $slot['state'] === 'full',
+                                    'border-[#2557D6] bg-[#2557D6] text-white' => $slot['state'] === 'available' && $pickupSlot === $iso,
+                                    'border-zinc-300 bg-white text-zinc-900 hover:border-[#2557D6]' => $slot['state'] === 'available' && $pickupSlot !== $iso,
                                 ])>
                                 {{ $slot['label'] }}
                                 @if ($slot['state'] === 'full')<span class="block text-[10px] tracking-widest no-underline">PENUH</span>@endif
@@ -292,7 +292,7 @@ new class extends Component
                     @endif
 
                     @if ($this->releaseLabel)
-                        <div class="mt-4 border-2 border-zinc-900 p-3 text-sm dark:border-zinc-100" data-test="release-info">
+                        <div class="mt-4 rounded-xl border border-zinc-200 bg-[#F4F7FE] p-3 text-sm text-zinc-900" data-test="release-info">
                             <div class="flex justify-between"><span>Waktu ambil dipilih</span><span class="font-bold">{{ \Carbon\CarbonImmutable::parse($pickupSlot)->setTimezone($tz)->format('H.i') }} WIB</span></div>
                             <div class="flex justify-between"><span>Disiapkan otomatis</span><span class="font-bold">± {{ $this->releaseLabel }}</span></div>
                             <p class="mt-1 text-xs text-zinc-500">Pesanan ditahan berstatus "terjadwal" setelah dibayar, lalu dilepas ke antrean loket sesuai jadwal.</p>
@@ -300,7 +300,7 @@ new class extends Component
                     @endif
 
                     @error('pickupSlot')
-                        <div class="mt-3 border-l-4 border-red-600 bg-white p-3 text-sm dark:bg-zinc-900" role="alert" data-test="slot-error">
+                        <div class="mt-3 rounded-lg border-l-4 border-red-600 bg-red-50 p-3 text-sm text-red-800" role="alert" data-test="slot-error">
                             <span class="font-bold">{{ $message }}</span>
                             @if ($alternatives !== [])
                                 — slot terdekat yang tersedia:
@@ -314,37 +314,37 @@ new class extends Component
             @endif
 
             <section>
-                <h3 class="mb-2 text-sm font-extrabold uppercase tracking-widest">Identitas Pembeli</h3>
-                <label for="customerName" class="text-sm font-semibold text-zinc-500">Nama Lengkap</label>
+                <h3 class="mb-2.5 text-xs font-extrabold uppercase tracking-widest text-zinc-500">Identitas Pembeli</h3>
+                <label for="customerName" class="text-sm font-semibold text-zinc-700">Nama Lengkap</label>
                 <input id="customerName" type="text" wire:model="customerName" maxlength="60" autocomplete="name"
-                    class="mt-1 block w-full border-2 border-zinc-900 bg-white px-3 py-2 font-semibold dark:border-zinc-100 dark:bg-zinc-900" />
+                    class="mt-1 block min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-semibold text-zinc-900 placeholder-zinc-400 focus:border-[#2557D6] focus:outline-none" />
                 @error('customerName')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
 
-                <label for="whatsapp" class="mt-3 block text-sm font-semibold text-zinc-500">Nomor WhatsApp <span class="font-normal">(untuk notifikasi e-ticket)</span></label>
+                <label for="whatsapp" class="mt-3 block text-sm font-semibold text-zinc-700">Nomor WhatsApp <span class="font-normal text-zinc-500">(untuk notifikasi e-ticket)</span></label>
                 <input id="whatsapp" type="tel" wire:model="whatsapp" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890"
-                    class="mt-1 block w-full border-2 border-zinc-300 bg-white px-3 py-2 font-semibold dark:border-zinc-600 dark:bg-zinc-900" />
+                    class="mt-1 block min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-semibold text-zinc-900 placeholder-zinc-400 focus:border-[#2557D6] focus:outline-none" />
                 @error('whatsapp')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
             </section>
 
             <section>
-                <h3 class="mb-2 text-sm font-extrabold uppercase tracking-widest">Ringkasan</h3>
-                <dl class="divide-y divide-zinc-200 border-2 border-zinc-900 dark:divide-zinc-700 dark:border-zinc-100" data-test="checkout-summary">
+                <h3 class="mb-2.5 text-xs font-extrabold uppercase tracking-widest text-zinc-500">Ringkasan</h3>
+                <dl class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-[#F4F7FE]/60 text-sm text-zinc-900" data-test="checkout-summary">
                     @foreach ($this->cart->tenantGroups() as $group)
-                        <div class="flex justify-between px-3 py-2"><dt>{{ $group['tenant_name'] }} · {{ collect($group['lines'])->sum('quantity') }} tiket</dt><dd class="font-semibold">{{ $rupiah($group['subtotal']) }}</dd></div>
+                        <div class="flex justify-between gap-3 px-4 py-2.5"><dt class="text-zinc-600">{{ $group['tenant_name'] }} · {{ collect($group['lines'])->sum('quantity') }} tiket</dt><dd class="shrink-0 font-semibold text-zinc-900">{{ $rupiah($group['subtotal']) }}</dd></div>
                     @endforeach
-                    <div class="flex justify-between px-3 py-2"><dt>Pajak + layanan</dt><dd class="font-semibold">{{ $rupiah($this->cart->taxAmount + $this->cart->serviceFeeAmount) }}</dd></div>
-                    <div class="flex justify-between border-t-2 border-zinc-900 px-3 py-2 text-lg font-extrabold dark:border-zinc-100"><dt>Total</dt><dd>{{ $rupiah($this->cart->grandTotal()) }}</dd></div>
+                    <div class="flex justify-between gap-3 px-4 py-2.5"><dt class="text-zinc-600">Pajak + layanan</dt><dd class="shrink-0 font-semibold text-zinc-900">{{ $rupiah($this->cart->taxAmount + $this->cart->serviceFeeAmount) }}</dd></div>
+                    <div class="flex justify-between gap-3 border-t border-zinc-200 px-4 py-3 text-base font-extrabold text-zinc-900"><dt>Total</dt><dd class="text-[#16388A]">{{ $rupiah($this->cart->grandTotal()) }}</dd></div>
                 </dl>
                 <p class="mt-2 text-xs text-zinc-500">Sistem memvalidasi ulang kuota tiket &amp; harga saat konfirmasi. Pesanan dibuat atomik — tidak ada pesanan parsial.</p>
             </section>
         </div>
 
-        <div class="border-t-2 border-zinc-900 p-4 dark:border-zinc-100">
+        <div class="border-t border-zinc-200 p-4 sm:p-6">
             <button type="button" wire:click="confirm" wire:loading.attr="disabled" data-test="confirm-checkout"
-                class="min-h-12 w-full bg-red-600 font-bold text-white disabled:opacity-60">
+                class="min-h-12 w-full rounded-xl bg-[#2557D6] font-bold text-white transition hover:bg-[#16388A] disabled:opacity-60">
                 {{ $serviceMode === 'pickup' ? 'Konfirmasi jadwal & lanjut bayar →' : 'Buat pesanan & bayar via QRIS →' }}
             </button>
-            <a href="{{ route('customer.home', ['event' => $eventSlug]) }}#keranjang" class="mt-3 block text-center text-sm underline">← Kembali ke keranjang</a>
+            <a href="{{ route('customer.home', ['event' => $eventSlug]) }}#keranjang" class="mt-3 block text-center text-sm font-medium text-[#2557D6] hover:underline">← Kembali ke keranjang</a>
         </div>
     @endif
 </div>
